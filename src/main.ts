@@ -4,7 +4,6 @@ import 'pixi.js/math-extras';
 
 
 
-
 class Ball
 {
   ballSprite: Pixi.Graphics;
@@ -13,7 +12,7 @@ class Ball
   clicking: boolean;
 
   friction = 0.01;
-  forceMultiplier = 2;
+  forceMultiplier = 10;
   maxForce = 200;
 
 
@@ -29,15 +28,13 @@ class Ball
 
   public update()
   {
-    this.ballSprite.position.x += this.velocity.x;
-    this.ballSprite.position.y += this.velocity.y;
+    this.ballSprite.position.x += this.velocity.x*deltaTime;
+    this.ballSprite.position.y += this.velocity.y*deltaTime;
     
     this.velocity.x -= this.friction*this.velocity.x;
     this.velocity.y -= this.friction*this.velocity.y;
-    if (Math.abs(this.velocity.magnitude())< 0.05) this.velocity.set(0, 0);
-    
+    if (Math.abs(this.velocity.magnitude())< 0.2) this.velocity.set(0, 0);
   }
-
 
 
   private initBallSprite()
@@ -65,10 +62,12 @@ class Ball
   {
     if (!this.clicking) return;
     this.dragLineSprite.clear();
+    
     const dir = new Pixi.Point(e.x - this.ballSprite.x, e.y - this.ballSprite.y);
     var magnitude = dir.magnitude();
     magnitude = Math.min(magnitude, this.maxForce);
     const dirNorm = dir.normalize();
+
     this.dragLineSprite.moveTo(this.ballSprite.x, this.ballSprite.y).lineTo(this.ballSprite.x+dirNorm.x*magnitude, this.ballSprite.y+dirNorm.y*magnitude).stroke({width: 5, color: 0xff0000})
   }
 
@@ -101,7 +100,7 @@ class Game
     this.ball = new Ball()
   }
 
-  public update(delta: number)
+  public update()
   {
     this.ball.update();
   }
@@ -122,33 +121,13 @@ const gameContainer = new Pixi.Container();
 app.stage.addChild(gameContainer);
 
 const game = new Game();
+var deltaTime = 0;
+
 
 app.ticker.add((ticker) =>
 {
-  game.update(ticker.deltaTime)
+  deltaTime = ticker.deltaTime;
+  game.update()
 });
 
-
-// // Load the bunny texture
-// const texture = await Assets.load('https://pixijs.com/assets/bunny.png');
-
-// // Create a 5x5 grid of bunnies in the container
-// for (let i = 0; i < 25; i++) {
-//   const bunny = new Sprite(texture);
-
-//   bunny.x = (i % 5) * 40;
-//   bunny.y = Math.floor(i / 5) * 40;
-//   container.addChild(bunny);
-// }
-
-// container.x = app.screen.width / 2;
-// container.y = app.screen.height / 2;
-
-// container.pivot.x = container.width / 2;
-// container.pivot.y = container.height / 2;
-
-// app.ticker.add((ticker) =>
-// {
-//   container.rotation -= 0.01 * ticker.deltaTime;
-// });
 
