@@ -111,10 +111,8 @@ class Game
 
 const app = new Pixi.Application();
 globalThis.__PIXI_APP__ = app;
-await app.init({ background: '#1099bb', resizeTo: window });
+await app.init({ background: '#000000ff', resizeTo: window });
 document.body.appendChild(app.canvas);
-
-
 
 
 const gameContainer = new Pixi.Container();
