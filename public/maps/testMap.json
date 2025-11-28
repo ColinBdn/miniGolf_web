@@ -4,7 +4,7 @@
  "layers":[
         {
          "id":3,
-         "image":"..\/..\/map\/test.png",
+         "image":"testMap.png",
          "imageheight":894,
          "imagewidth":600,
          "name":"image",
@@ -17,7 +17,7 @@
         {
          "draworder":"topdown",
          "id":2,
-         "name":"collision",
+         "name":"collisions",
          "objects":[
                 {
                  "height":0,
@@ -176,7 +176,7 @@
                  "rotation":0,
                  "type":"circle",
                  "visible":true,
-                 "width":129.321601941748,
+                 "width":129,
                  "x":361.375,
                  "y":529
                 }],

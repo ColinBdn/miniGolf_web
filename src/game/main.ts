@@ -1,4 +1,4 @@
-import { clipPath, col } from 'motion/react-client';
+import { tr } from 'motion/react-m';
 import * as Pixi from 'pixi.js';
 import 'pixi.js/math-extras';
 import * as Sat from 'sat';
@@ -17,9 +17,9 @@ class Ball {
 
     clicking: boolean;
 
-    friction = 0.01;
+    friction = 0.02;
     forceMultiplier = 10;
-    maxForce = 200;
+    maxForce = 150;
 
 
     public constructor()
@@ -127,17 +127,27 @@ class Game {
         this.maps[id].sprite.position.set(ajustX, ajustY);
         gameContainer.addChild(this.maps[id].sprite);
 
-        const size = this.maps[id].collisionWalls.length;
-        for (let i = 0; i < size - 1; i++)
+        
+        this.maps[id].collision_polygons.forEach(polygon =>
         {
-            const start = this.maps[id].collisionWalls[i].clone().add(ajustX, ajustY);
-            const end = this.maps[id].collisionWalls[i + 1].clone().add(ajustX, ajustY);
+            const size = polygon.length;
+            for (let i = 0; i < size - 1; i++)
+            {
+                const start = polygon[i].clone().add(ajustX, ajustY);
+                const end = polygon[i + 1].clone().add(ajustX, ajustY);
+                this.physics.addLine(start, end);
+            }
+            const start = polygon[size - 1].clone().add(ajustX, ajustY);
+            const end = polygon[0].clone().add(ajustX, ajustY);
             this.physics.addLine(start, end);
-        }
-        const start = this.maps[id].collisionWalls[size - 1].clone().add(ajustX, ajustY);
-        const end = this.maps[id].collisionWalls[0].clone().add(ajustX, ajustY);
-        this.physics.addLine(start, end);
-    }
+        });
+
+
+        this.maps[id].collision_circles.forEach(circle =>
+        {
+            this.physics.addCircle(circle.pos.clone().add(ajustX+circle.radius, ajustY+circle.radius), circle.radius);
+        });
+}
 
     public update()
     {
@@ -150,31 +160,41 @@ class Game {
 
 class Physics {
     polygons: Sat.Polygon[];
-    circle: Sat.Circle;
-    ball: Ball;
+    circles: Sat.Circle[];
 
-    debugPolygons: Pixi.Graphics[];
-    debugCircle: Pixi.Graphics;
-    debugNormalLine: Pixi.Graphics;
-    debugVelocityLine: Pixi.Graphics;
+    
+    ball: Ball;
+    ballCircle: Sat.Circle;
+
+    debug_polygons: Pixi.Graphics[];
+    debug_circles: Pixi.Graphics[];
+
+    debug_ballNormalLine: Pixi.Graphics;
+    debug_ballCircle: Pixi.Graphics;
+    debug_ballVelocityLine: Pixi.Graphics;
     debug: boolean;
 
     public constructor(ball: Ball)
     {
         this.polygons = [];
+        this.circles = [];
+
         this.ball = ball;
-        this.circle = new Sat.Circle();
+        this.ballCircle = new Sat.Circle();
 
 
         this.debug = true;
 
-        this.debugPolygons = [];
-        this.debugCircle = new Pixi.Graphics().circle(0, 0, this.ball.radius).stroke({ width: 2, color: 'red' });
-        this.debugNormalLine = new Pixi.Graphics();
-        this.debugVelocityLine = new Pixi.Graphics();
-        this.addDebug(this.debugCircle);
-        this.addDebug(this.debugNormalLine);
-        this.addDebug(this.debugVelocityLine);
+        this.debug_polygons = [];
+        this.debug_circles = [];
+
+        this.debug_ballCircle = new Pixi.Graphics().circle(0, 0, this.ball.radius).stroke({ width: 2, color: 'red' });
+        this.debug_ballNormalLine = new Pixi.Graphics();
+        this.debug_ballVelocityLine = new Pixi.Graphics();
+
+        this.addDebug(this.debug_ballCircle);
+        this.addDebug(this.debug_ballNormalLine);
+        this.addDebug(this.debug_ballVelocityLine);
     }
 
     private addDebug(element: Pixi.Graphics)
@@ -185,39 +205,61 @@ class Physics {
     public addLine(start: Vec2, end: Vec2)
     {
         this.polygons.push(new Sat.Polygon(new Sat.Vector(start.x, start.y), [new Sat.Vector(0, 0), new Sat.Vector(end.x - start.x, end.y - start.y)]));
-        this.debugPolygons.push(new Pixi.Graphics().poly([start.clone(), end.clone()]).stroke({ width: 3, color: 'red' }));
-        this.addDebug(this.debugPolygons[this.debugPolygons.length - 1]);
-        console.log(this.polygons[0])
+        this.debug_polygons.push(new Pixi.Graphics().poly([start.clone(), end.clone()]).stroke({ width: 3, color: 'red' }));
+        this.addDebug(this.debug_polygons[this.debug_polygons.length - 1]);
+    }
+
+    public addCircle(pos: Vec2, radius: number)
+    {
+        this.circles.push(new Sat.Circle(new Sat.Vector(pos.x, pos.y), radius));
+        this.debug_circles.push(new Pixi.Graphics().circle(pos.x, pos.y, radius).stroke({ width: 3, color: 'red' }));
+        this.addDebug(this.debug_circles[this.debug_circles.length-1]);
     }
 
     public update()
     {
-        this.debugCircle.position = this.ball.position;
-        this.circle.pos.x = this.ball.position.x;
-        this.circle.pos.y = this.ball.position.y;
-        this.circle.r = this.ball.radius;
+        this.debug_ballCircle.position = this.ball.position;
+        this.ballCircle.pos.x = this.ball.position.x;
+        this.ballCircle.pos.y = this.ball.position.y;
+        this.ballCircle.r = this.ball.radius;
 
 
         const collidedReponses: Sat.Response[] = [];
-        this.debugNormalLine.clear()
-        this.debugVelocityLine.clear()
+        this.debug_ballNormalLine.clear()
+        this.debug_ballVelocityLine.clear()
 
         const normalizedVelocity = this.ball.velocity.clone().normalize()
-        this.debugVelocityLine.moveTo(this.circle.pos.x, this.circle.pos.y).lineTo(this.circle.pos.x + normalizedVelocity.x * 100, this.circle.pos.y + normalizedVelocity.y * 100).stroke({ width: 2, color: 'blue' })
+        this.debug_ballVelocityLine.moveTo(this.ballCircle.pos.x, this.ballCircle.pos.y)
+                .lineTo(this.ballCircle.pos.x + normalizedVelocity.x * 100, this.ballCircle.pos.y + normalizedVelocity.y * 100)
+                .stroke({ width: 2, color: 'blue' })
 
-        this.polygons.forEach(element => {
+
+        this.polygons.forEach(polygon =>
+        {
             const response = new Sat.Response();
-            const collide = Sat.testPolygonCircle(element, this.circle, response)
+            const collide = Sat.testPolygonCircle(polygon, this.ballCircle, response)
             if (collide)
             {
                 collidedReponses.push(response);
             }
         });
+
+        this.circles.forEach(circle =>
+            {
+                const response = new Sat.Response();
+                const collide = Sat.testCircleCircle(circle, this.ballCircle, response)
+                if (collide)
+                {
+                    collidedReponses.push(response);
+                }
+            });
         
         if (collidedReponses.length>0)
         {
             const bestReponse = collidedReponses.reduce((prev, current) => (prev.overlap > current.overlap) ? prev : current)
-            this.debugNormalLine.moveTo(this.circle.pos.x, this.circle.pos.y).lineTo(this.circle.pos.x + bestReponse.overlapN.x * 100, this.circle.pos.y + bestReponse.overlapN.y * 100).stroke({ width: 4, color: 'red' })
+            this.debug_ballNormalLine.moveTo(this.ballCircle.pos.x, this.ballCircle.pos.y)
+                    .lineTo(this.ballCircle.pos.x + bestReponse.overlapN.x * 100, this.ballCircle.pos.y + bestReponse.overlapN.y * 100)
+                    .stroke({ width: 4, color: 'red' })
         
             const angleWithNormal = game.ball.velocity.angleTo(new Vec2(-bestReponse.overlapN.x, -bestReponse.overlapN.y))
             console.log(angleWithNormal*180/Math.PI)
@@ -231,13 +273,24 @@ class Physics {
 
 
 
+class Circle
+{
+    pos: Vec2 = new Vec2(0, 0);
+    radius: number = 0;
 
+    public constructor(pos: Vec2, radius: number)
+    {
+        this.pos = pos;
+        this.radius = radius;
+    }
+}
 
 class Map {
-    collisionWalls: Vec2[] = [];
-    sprite: Pixi.Sprite;
+    collision_polygons: Vec2[][] = [];
+    collision_circles: Circle[] = [];
+    sprite: Pixi.Sprite = new Pixi.Sprite();
 
-    private constructor() { this.collisionWalls = []; this.sprite = new Pixi.Sprite() }
+    private constructor() {}
 
     static async create(fileName: string): Promise<Map>
     {
@@ -245,29 +298,35 @@ class Map {
         const response = await fetch("/maps/" + fileName);
         const mapJson = await response.json();
 
-        const testMap_image = mapJson.layers.find(l => l.name === "image");
+        const testMap_image = mapJson.layers.find((l:any) => l.name === "image");
         const testMap_texture = await Pixi.Assets.load("/maps/" + testMap_image?.image as String);
         map.sprite.texture = testMap_texture
         map.sprite.zIndex = -1;
 
-        const collisionObjs = mapJson.layers.find((l: any) => l.name === "collision")?.objects;
+        const collisionObjs = mapJson.layers.find((l: any) => l.name === "collisions")?.objects;
         if (!collisionObjs)
         {
             throw new Error("Collision layer not found in map: " + fileName);
         }
 
-        const size = collisionObjs[0].polygon.length;
-        for (let i = 0; i < size; i++)
-        {
-            map.collisionWalls.push(new Vec2(collisionObjs[0].polygon[i].x + collisionObjs[0].x, collisionObjs[0].polygon[i].y + collisionObjs[0].y))
-        }
+        collisionObjs.forEach((obj: any) => {
+            if (obj.type == "polygon")
+            {
+                map.collision_polygons.push([])
+                const size = obj.polygon.length;
+                for (let i = 0; i < size; i++)
+                {
+                    map.collision_polygons[map.collision_polygons.length-1].push(new Vec2(obj.polygon[i].x + obj.x, obj.polygon[i].y + obj.y))
+                }
+            }
+            else if (obj.type == "circle")
+            {
+                map.collision_circles.push(new Circle(new Vec2(obj.x, obj.y), obj.width/2))
+            }
+        });
+
 
         return map;
-    }
-
-    public getWall(): Vec2[]
-    {
-        return this.collisionWalls;
     }
 }
 
