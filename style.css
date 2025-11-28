@@ -11,7 +11,7 @@ body {
 .container {
   display: flex;
   height: 77vh;
-  width: 200vh;
+  width: 100vw;
 }
 
 header {
@@ -37,17 +37,17 @@ header {
   text-align: center;
   color: #fff;  
   text-shadow: 
-  2px 0 #000000, 
-  -2px 0 #000000,
-  0 2px #000000,
-  0 -2px #000000,
-  1px 1px #000000,
-  -1px -1px #000000,
-  0 1px 0px #000000,
-  0 2px 0px #ffffff,
-  0 3px 0px #ffffff,
-  0 4px 0px #efefef,
-  0 0.3em 5px rgba(0,0,0,0.1);
+  0.2svw 0 #000000, 
+  -0.2svw 0 #000000,
+  0 0.2svw #000000,
+  0 -0.2svw #000000,
+  0.1svw 0.1svw #000000,
+  -0.1svw -0.1svw #000000,
+  0 0.1svw 0em #000000,
+  0 0.2svw 0em #ffffff,
+  0 0.3svw 0em #ffffff,
+  0 0.4svw 0em #efefef,
+  0 0.3svw 0.5svw rgba(0,0,0,0.1);
 
   animation: animate 5s linear infinite;
 }
@@ -91,8 +91,8 @@ header {
 .c5 { width: 3wv; height: auto; top: 12%; left: -2em; animation-duration: 30s; }
 
 @keyframes moveClouds {
-  from { transform: translateX(0); }
-  to   { transform: translateX(120vw); }
+  from { transform: translateX(-20vw); }
+  to   { transform: translateX(100vw); }
 }
 
 
