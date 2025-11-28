@@ -1,5 +1,5 @@
 body {
-  background-image: url("img/mainmenu.jpg");
+  background-image: url("/public/img/mainmenu.jpg");
   background-size: cover;
   background-attachment: fixed;
 
