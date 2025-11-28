@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="1" nextlayerid="4" nextobjectid="15">
+ <editorsettings>
+  <export target="../../../public/maps/testMap.json" format="json"/>
+ </editorsettings>
+ <imagelayer id="3" name="image">
+  <image source="../../../map/test.png" width="600" height="894"/>
+ </imagelayer>
+ <objectgroup id="2" name="collision">
+  <object id="8" name="wall" type="polygon" x="161.672" y="857.166">
+   <polygon points="-0.1875,1.125 -0.762603,-131.93 -132.212,-131.956 -132.297,-262.854 -1.25248,-262.462 132.82,-395.379 132.637,-528.64 -131.93,-530.009 -132.693,-793.108 -1.52521,-793.108 130.796,-660.482 264.717,-660.659 265.092,-792.186 396.139,-792.447 396.269,-661.264 263.359,-528.069 263.861,-395.684 396.229,-395.604 396.729,-131.706 263.861,-131.93 263.944,0.608696"/>
+  </object>
+  <object id="11" type="polygon" x="135.875" y="632.375">
+   <polygon points="0.71875,-0.4375 -60.3288,66.3111 -50.6033,75.4348 10.6875,8.46875"/>
+  </object>
+  <object id="12" type="polygon" x="484.273" y="100.909">
+   <polygon points="0.75,-1.90625 -9.98295,59.6591 26.0568,34.4773"/>
+  </object>
+  <object id="13" type="circle" x="361.375" y="529" width="129.322" height="129.25">
+   <ellipse/>
+  </object>
+ </objectgroup>
+</map>
