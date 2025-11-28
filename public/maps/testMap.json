@@ -4,7 +4,7 @@
  "layers":[
         {
          "id":3,
-         "image":"testMap.png",
+         "image":"..\/..\/map\/test.png",
          "imageheight":894,
          "imagewidth":600,
          "name":"image",
@@ -110,11 +110,75 @@
                          "y":0.608695652173992
                         }],
                  "rotation":0,
-                 "type":"",
+                 "type":"polygon",
                  "visible":true,
                  "width":0,
                  "x":161.671926981148,
                  "y":857.166254371748
+                }, 
+                {
+                 "height":0,
+                 "id":11,
+                 "name":"",
+                 "polygon":[
+                        {
+                         "x":0.71875,
+                         "y":-0.4375
+                        }, 
+                        {
+                         "x":-60.3288043478261,
+                         "y":66.3111413043478
+                        }, 
+                        {
+                         "x":-50.6032608695652,
+                         "y":75.4347826086956
+                        }, 
+                        {
+                         "x":10.6875,
+                         "y":8.46875
+                        }],
+                 "rotation":0,
+                 "type":"polygon",
+                 "visible":true,
+                 "width":0,
+                 "x":135.875,
+                 "y":632.375
+                }, 
+                {
+                 "height":0,
+                 "id":12,
+                 "name":"",
+                 "polygon":[
+                        {
+                         "x":0.75,
+                         "y":-1.90625
+                        }, 
+                        {
+                         "x":-9.98295454545456,
+                         "y":59.6590909090909
+                        }, 
+                        {
+                         "x":26.0568181818182,
+                         "y":34.4772727272727
+                        }],
+                 "rotation":0,
+                 "type":"polygon",
+                 "visible":true,
+                 "width":0,
+                 "x":484.272727272727,
+                 "y":100.909090909091
+                }, 
+                {
+                 "ellipse":true,
+                 "height":129.25,
+                 "id":13,
+                 "name":"",
+                 "rotation":0,
+                 "type":"circle",
+                 "visible":true,
+                 "width":129.321601941748,
+                 "x":361.375,
+                 "y":529
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -123,7 +187,7 @@
          "y":0
         }],
  "nextlayerid":4,
- "nextobjectid":9,
+ "nextobjectid":15,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",
