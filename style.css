@@ -32,12 +32,20 @@ header {
 
 .texttitle{
   font-size: 5vw;
+  border: black;
   font-family: Arial, Helvetica, sans-serif;
   text-align: center;
-  color: #fff;
-  text-shadow: 0 1px 0px #efefef,
-  0 2px 0px #efefef,
-  0 3px 0px #efefef,
+  color: #fff;  
+  text-shadow: 
+  2px 0 #000000, 
+  -2px 0 #000000,
+  0 2px #000000,
+  0 -2px #000000,
+  1px 1px #000000,
+  -1px -1px #000000,
+  0 1px 0px #000000,
+  0 2px 0px #ffffff,
+  0 3px 0px #ffffff,
   0 4px 0px #efefef,
   0 0.3em 5px rgba(0,0,0,0.1);
 
@@ -57,6 +65,35 @@ header {
 }
 
 
+.cloud-layer {
+  position: fixed;  
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 30vh;
+  pointer-events: none;   
+  overflow: hidden;
+  z-index: -1;            
+}
+
+.cloud {
+  position: absolute;
+  width: 25vw;
+  opacity: 0.9;
+  animation: moveClouds 60s linear infinite;
+}
+
+
+.c1 { width: 2wv; height: auto; top: 2%; left: 22em;   animation-duration: 55s; }
+.c2 { width: 5wv; height: auto; top: 25%; left: 50em; animation-duration: 70s; }
+.c3 { width: 2wv; height: auto; top: 1%; left: -23em; animation-duration: 80s; }
+.c4 { width: 1wv; height: auto; top: 22%; left: -50em; animation-duration: 65s; }
+.c5 { width: 3wv; height: auto; top: 12%; left: -2em; animation-duration: 30s; }
+
+@keyframes moveClouds {
+  from { transform: translateX(0); }
+  to   { transform: translateX(120vw); }
+}
 
 
 
