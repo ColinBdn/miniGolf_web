@@ -18,6 +18,7 @@ class Ball {
     clicking: boolean;
 
     friction = 0.02;
+    frictionMultiplier = 1;
     forceMultiplier = 10;
     maxForce = 150;
 
@@ -26,8 +27,8 @@ class Ball {
     {
         this.ballSprite = new Pixi.Graphics().circle(0, 0, this.radius).fill('blue');
         this.dragLineSprite = new Pixi.Graphics();
-        this.velocity = new Vec2(0, 0);
-        this.position = new Vec2(0, 0);
+        this.velocity = new Vec2();
+        this.position = new Vec2();
         this.clicking = false;
         this.initBallSprite();
     }
@@ -36,9 +37,8 @@ class Ball {
     {
         this.position.add(this.velocity.multiply(deltaTime, true))
         this.ballSprite.position.set(this.position.x, this.position.y);
-        this.velocity.x -= this.friction * this.velocity.x;
-        this.velocity.y -= this.friction * this.velocity.y;
-        if (Math.abs(this.velocity.length()) < 0.2) this.velocity.set(0, 0);
+        this.velocity.x -= this.friction*this.frictionMultiplier * this.velocity.x;
+        this.velocity.y -= this.friction*this.frictionMultiplier * this.velocity.y;
     }
 
 
@@ -64,7 +64,8 @@ class Ball {
 
     private onStartClicking(e: Pixi.FederatedPointerEvent)
     {
-        if (this.velocity.x != 0 || this.velocity.y != 0) return;
+        if (this.velocity.length()>0.05) return;
+        console.log("clicking")
         this.clicking = true;
         this.ballSprite.on("globalpointermove", (e) => this.onPointerMove(e));
         gameContainer.addChild(this.dragLineSprite);
@@ -108,14 +109,12 @@ class Game {
     maps!: Map[];
     physics!: Physics;
 
-
-    private constructor() { }
-
     static async create(): Promise<Game> {
         const game = new Game;
         game.ball = new Ball();
         game.maps = [await Map.create("testMap.json")]
-        game.physics = new Physics(game.ball)
+        game.physics = new Physics();
+        game.physics.setBall(game.ball)
         game.loadMap(0);
         return game;
     }
@@ -124,30 +123,66 @@ class Game {
     {
         const ajustX = (app.screen.width - this.maps[id].sprite.width) / 2;
         const ajustY = (app.screen.height - this.maps[id].sprite.height) / 2;
-        this.maps[id].sprite.position.set(ajustX, ajustY);
-        gameContainer.addChild(this.maps[id].sprite);
+        const map = this.maps[id];
+        map.sprite.position.set(ajustX, ajustY);
+        gameContainer.addChild(map.sprite);
 
         
-        this.maps[id].collision_polygons.forEach(polygon =>
+        map.collision_lines.forEach(polygon =>
         {
             const size = polygon.length;
             for (let i = 0; i < size - 1; i++)
             {
                 const start = polygon[i].clone().add(ajustX, ajustY);
                 const end = polygon[i + 1].clone().add(ajustX, ajustY);
-                this.physics.addLine(start, end);
+                this.physics.addCollisionLine(start, end);
             }
             const start = polygon[size - 1].clone().add(ajustX, ajustY);
             const end = polygon[0].clone().add(ajustX, ajustY);
-            this.physics.addLine(start, end);
+            this.physics.addCollisionLine(start, end);
         });
 
-
-        this.maps[id].collision_circles.forEach(circle =>
+        map.bunkerPolygons.forEach(polygon =>
         {
-            this.physics.addCircle(circle.pos.clone().add(ajustX+circle.radius, ajustY+circle.radius), circle.radius);
+            const size = polygon.length;
+            for (let i = 0; i < size - 1; i++)
+            {
+                const start = polygon[i].clone().add(ajustX, ajustY);
+                const end = polygon[i + 1].clone().add(ajustX, ajustY);
+                this.physics.addBunkerPolygon(start, end);
+            }
+            const start = polygon[size - 1].clone().add(ajustX, ajustY);
+            const end = polygon[0].clone().add(ajustX, ajustY);
+            this.physics.addBunkerPolygon(start, end);
         });
-}
+
+        map.waterPolygons.forEach(polygon =>
+        {
+            const size = polygon.length;
+            for (let i = 0; i < size - 1; i++)
+            {
+                const start = polygon[i].clone().add(ajustX, ajustY);
+                const end = polygon[i + 1].clone().add(ajustX, ajustY);
+                this.physics.addWaterLine(start, end);
+            }
+            const start = polygon[size - 1].clone().add(ajustX, ajustY);
+            const end = polygon[0].clone().add(ajustX, ajustY);
+            this.physics.addWaterLine(start, end);
+        });
+
+
+        map.collision_circles.forEach(circle =>
+        {
+            this.physics.addCircle(circle.pos.add(ajustX+circle.radius, ajustY+circle.radius, true), circle.radius);
+        });
+
+
+        this.physics.setStart(map.start.add(ajustX, ajustY, true));
+        this.ball.position.x = map.start.x+ajustX;
+        this.ball.position.y = map.start.y+ajustY;
+        
+        this.physics.setHole(new Circle(map.hole.pos.add(ajustX, ajustY, true), map.hole.radius));
+    }
 
     public update()
     {
@@ -159,42 +194,53 @@ class Game {
 
 
 class Physics {
-    polygons: Sat.Polygon[];
-    circles: Sat.Circle[];
+    collision_polygons: Sat.Polygon[] = [];
+    water_polygons: Sat.Polygon[] = [];
+    bunker_polygons: Sat.Polygon[] = [];
+    circles: Sat.Circle[] = [];
 
-    
-    ball: Ball;
-    ballCircle: Sat.Circle;
 
-    debug_polygons: Pixi.Graphics[];
-    debug_circles: Pixi.Graphics[];
+    ball!: Ball;
+    ballCircle: Sat.Circle = new Sat.Circle();
 
-    debug_ballNormalLine: Pixi.Graphics;
-    debug_ballCircle: Pixi.Graphics;
-    debug_ballVelocityLine: Pixi.Graphics;
-    debug: boolean;
+    hole!: Sat.Circle;
+    start!: Vec2;
 
-    public constructor(ball: Ball)
+
+    debug: boolean = true;
+
+    debug_polygons: Pixi.Graphics[] = [];
+    debug_circles: Pixi.Graphics[] = [];
+
+    debug_ballNormalLine: Pixi.Graphics = new Pixi.Graphics();
+    debug_ballCircle: Pixi.Graphics = new Pixi.Graphics();
+    debug_ballVelocityLine: Pixi.Graphics = new Pixi.Graphics();
+
+    debug_hole: Pixi.Graphics = new Pixi.Graphics();
+    debug_start: Pixi.Graphics = new Pixi.Graphics();
+
+    public setBall(ball: Ball)
     {
-        this.polygons = [];
-        this.circles = [];
-
         this.ball = ball;
-        this.ballCircle = new Sat.Circle();
-
-
-        this.debug = true;
-
-        this.debug_polygons = [];
-        this.debug_circles = [];
-
-        this.debug_ballCircle = new Pixi.Graphics().circle(0, 0, this.ball.radius).stroke({ width: 2, color: 'red' });
-        this.debug_ballNormalLine = new Pixi.Graphics();
-        this.debug_ballVelocityLine = new Pixi.Graphics();
+        this.debug_ballCircle.circle(0, 0, this.ball.radius).stroke({ width: 2, color: 'red' });
 
         this.addDebug(this.debug_ballCircle);
         this.addDebug(this.debug_ballNormalLine);
         this.addDebug(this.debug_ballVelocityLine);
+    }
+
+    public setStart(start: Vec2)
+    {
+        this.start = start;
+        this.debug_start.rect(start.x-20, start.y-20, 40, 40).stroke({ width: 2, color: 'red' });
+        this.addDebug(this.debug_start);
+    }
+
+    public setHole(hole: Circle)
+    {
+        this.hole = new Sat.Circle(new Sat.Vector(hole.pos.x+hole.radius, hole.pos.y+hole.radius), hole.radius);
+        this.debug_hole.circle(hole.pos.x+hole.radius, hole.pos.y+hole.radius, hole.radius).stroke({ width: 2, color: 'red' });
+        this.addDebug(this.debug_hole);
     }
 
     private addDebug(element: Pixi.Graphics)
@@ -202,12 +248,28 @@ class Physics {
         if (this.debug) gameContainer.addChild(element);
     }
 
-    public addLine(start: Vec2, end: Vec2)
+    public addCollisionLine(start: Vec2, end: Vec2)
     {
-        this.polygons.push(new Sat.Polygon(new Sat.Vector(start.x, start.y), [new Sat.Vector(0, 0), new Sat.Vector(end.x - start.x, end.y - start.y)]));
+        this.collision_polygons.push(new Sat.Polygon(new Sat.Vector(start.x, start.y), [new Sat.Vector(0, 0), new Sat.Vector(end.x - start.x, end.y - start.y)]));
         this.debug_polygons.push(new Pixi.Graphics().poly([start.clone(), end.clone()]).stroke({ width: 3, color: 'red' }));
         this.addDebug(this.debug_polygons[this.debug_polygons.length - 1]);
     }
+
+    public addWaterLine(start: Vec2, end: Vec2)
+    {
+        this.water_polygons.push(new Sat.Polygon(new Sat.Vector(start.x, start.y), [new Sat.Vector(0, 0), new Sat.Vector(end.x - start.x, end.y - start.y)]));
+        this.debug_polygons.push(new Pixi.Graphics().poly([start.clone(), end.clone()]).stroke({ width: 3, color: 'red' }));
+        this.addDebug(this.debug_polygons[this.debug_polygons.length - 1]);
+    }
+
+    public addBunkerPolygon(points: Vec2[])
+    {
+        this.bunker_polygons.push(new Sat.Polygon(new Sat.Vector(0, 0), points.map(v => new SAT.Vector(v.x, v.y))));
+        this.debug_polygons.push(new Pixi.Graphics().poly(points).stroke({ width: 3, color: 'red' }));
+        this.addDebug(this.debug_polygons[this.debug_polygons.length - 1]);
+    }
+
+
 
     public addCircle(pos: Vec2, radius: number)
     {
@@ -216,28 +278,42 @@ class Physics {
         this.addDebug(this.debug_circles[this.debug_circles.length-1]);
     }
 
+
     public update()
     {
-        this.debug_ballCircle.position = this.ball.position;
+        this.updateCollision();
+        this.updateHole();
+        this.updateGround();
+    }
+
+
+    private updateCollision()
+    {
+        if (this.ball == null) throw "[ Physics ] ball is not set";
+        if (this.start == null) throw "[ Physics ] start is not set";
+        if (this.hole == null) throw "[ Physics ] hole is not set";
+
+        this.debug_ballCircle.position.set(this.ball.position.x, this.ball.position.y);
         this.ballCircle.pos.x = this.ball.position.x;
         this.ballCircle.pos.y = this.ball.position.y;
         this.ballCircle.r = this.ball.radius;
 
 
-        const collidedReponses: Sat.Response[] = [];
-        this.debug_ballNormalLine.clear()
-        this.debug_ballVelocityLine.clear()
-
+        this.debug_ballNormalLine.clear();
+        this.debug_ballVelocityLine.clear();
+        
         const normalizedVelocity = this.ball.velocity.clone().normalize()
         this.debug_ballVelocityLine.moveTo(this.ballCircle.pos.x, this.ballCircle.pos.y)
                 .lineTo(this.ballCircle.pos.x + normalizedVelocity.x * 100, this.ballCircle.pos.y + normalizedVelocity.y * 100)
-                .stroke({ width: 2, color: 'blue' })
+                .stroke({ width: 2, color: 'blue' });
+        
 
-
-        this.polygons.forEach(polygon =>
+        const collidedReponses: Sat.Response[] = [];
+        
+        this.collision_polygons.forEach(polygon =>
         {
             const response = new Sat.Response();
-            const collide = Sat.testPolygonCircle(polygon, this.ballCircle, response)
+            const collide = Sat.testPolygonCircle(polygon, this.ballCircle, response);
             if (collide)
             {
                 collidedReponses.push(response);
@@ -245,50 +321,113 @@ class Physics {
         });
 
         this.circles.forEach(circle =>
+        {
+            const response = new Sat.Response();
+            const collide = Sat.testCircleCircle(circle, this.ballCircle, response);
+            if (collide)
             {
-                const response = new Sat.Response();
-                const collide = Sat.testCircleCircle(circle, this.ballCircle, response)
-                if (collide)
-                {
-                    collidedReponses.push(response);
-                }
-            });
+                collidedReponses.push(response);
+            }
+        });
         
         if (collidedReponses.length>0)
         {
-            const bestReponse = collidedReponses.reduce((prev, current) => (prev.overlap > current.overlap) ? prev : current)
+            const bestReponse = collidedReponses.reduce((prev, current) => (prev.overlap > current.overlap) ? prev : current);
             this.debug_ballNormalLine.moveTo(this.ballCircle.pos.x, this.ballCircle.pos.y)
                     .lineTo(this.ballCircle.pos.x + bestReponse.overlapN.x * 100, this.ballCircle.pos.y + bestReponse.overlapN.y * 100)
-                    .stroke({ width: 4, color: 'red' })
+                    .stroke({ width: 4, color: 'red' });
         
-            const angleWithNormal = game.ball.velocity.angleTo(new Vec2(-bestReponse.overlapN.x, -bestReponse.overlapN.y))
-            console.log(angleWithNormal*180/Math.PI)
-            game.ball.velocity.rotate(Math.PI);
-            game.ball.velocity.rotate(2*angleWithNormal);
-            game.ball.position.x += bestReponse.overlapV.x;
-            game.ball.position.y += bestReponse.overlapV.y;
+            const angleWithNormal = this.ball.velocity.angleTo(new Vec2(-bestReponse.overlapN.x, -bestReponse.overlapN.y));
+            this.ball.velocity.rotate(Math.PI);
+            this.ball.velocity.rotate(2*angleWithNormal);
+            this.ball.position.x += bestReponse.overlapV.x;
+            this.ball.position.y += bestReponse.overlapV.y;
         }
     }
+
+
+    private updateHole()
+    {
+        if (Sat.testCircleCircle(this.ballCircle, this.hole))
+        {
+            let dir = this.ballCircle.pos.clone().sub(this.hole.pos);
+            let length = dir.len();
+            dir.normalize();
+
+            if (length>1)
+            {
+                let toSubstract = new Vec2(dir.x, dir.y).multiply(8).divide(100);
+                console.log(toSubstract.length());
+                this.ball.velocity.subtract(toSubstract);
+            }
+            else
+            {
+                this.ball.velocity.set(0, 0);
+                this.ball.position.set(this.start.x, this.start.y);
+            }
+        }
+
+    }
+
+    private updateGround()
+    {
+        this.water_polygons.forEach(polygon =>
+        {
+            const response = new Sat.Response();
+            const collide = Sat.testPolygonCircle(polygon, this.ballCircle, response);
+            if (collide)
+            {
+                this.ball.velocity.set(0, 0);
+                this.ball.position.set(this.start.x, this.start.y);
+            }
+        });
+
+
+        this.bunker_polygons.forEach(polygon =>
+        {
+            const response = new Sat.Response();
+            const collide = Sat.testPolygonCircle(polygon, this.ballCircle, response);
+            if (collide)
+            {
+                this.ball.frictionMultiplier = 5;
+            }
+            else
+            {
+                this.ball.frictionMultiplier = 1;
+            }
+        });
+    }
+
+
 }
 
 
 
 class Circle
 {
-    pos: Vec2 = new Vec2(0, 0);
+    pos: Vec2 = new Vec2();
     radius: number = 0;
 
-    public constructor(pos: Vec2, radius: number)
+    public constructor(pos: Vec2 = new Vec2(), radius: number = 0)
     {
         this.pos = pos;
         this.radius = radius;
     }
 }
 
-class Map {
-    collision_polygons: Vec2[][] = [];
-    collision_circles: Circle[] = [];
+class Map
+{
     sprite: Pixi.Sprite = new Pixi.Sprite();
+    collision_lines: Vec2[][] = [];
+    collision_circles: Circle[] = [];
+
+    start: Vec2 = new Vec2();
+    hole: Circle = new Circle();
+
+    bunkerPolygons: Vec2[][] = [];
+    waterPolygons: Vec2[][] = [];
+
+
 
     private constructor() {}
 
@@ -303,20 +442,32 @@ class Map {
         map.sprite.texture = testMap_texture
         map.sprite.zIndex = -1;
 
-        const collisionObjs = mapJson.layers.find((l: any) => l.name === "collisions")?.objects;
-        if (!collisionObjs)
-        {
-            throw new Error("Collision layer not found in map: " + fileName);
-        }
 
+        
+
+        const hole = mapJson.layers.find((l: any) => l.name === "hole")?.objects[0];
+        map.hole.pos.x = hole.x;
+        map.hole.pos.y = hole.y;
+        map.hole.radius = hole.width/2;
+        
+
+        const start = mapJson.layers.find((l: any) => l.name === "start")?.objects[0];
+        map.start.x = start.x;
+        map.start.y = start.y;
+
+
+
+
+
+        const collisionObjs = mapJson.layers.find((l: any) => l.name === "collisions")?.objects;
         collisionObjs.forEach((obj: any) => {
             if (obj.type == "polygon")
             {
-                map.collision_polygons.push([])
+                map.collision_lines.push([])
                 const size = obj.polygon.length;
                 for (let i = 0; i < size; i++)
                 {
-                    map.collision_polygons[map.collision_polygons.length-1].push(new Vec2(obj.polygon[i].x + obj.x, obj.polygon[i].y + obj.y))
+                    map.collision_lines[map.collision_lines.length-1].push(new Vec2(obj.polygon[i].x + obj.x, obj.polygon[i].y + obj.y))
                 }
             }
             else if (obj.type == "circle")
@@ -325,6 +476,29 @@ class Map {
             }
         });
 
+
+
+        const waterObjs = mapJson.layers.find((l: any) => l.name === "ground")?.objects;
+        waterObjs.forEach((obj: any) => {
+            if (obj.type == "water")
+            {
+                map.waterPolygons.push([]);
+                const size = obj.polygon.length;
+                for (let i = 0; i < size; i++)
+                {
+                    map.waterPolygons[map.waterPolygons.length-1].push(new Vec2(obj.polygon[i].x + obj.x, obj.polygon[i].y + obj.y));
+                }
+            }
+            else if (obj.type == "bunker")
+            {
+                map.bunkerPolygons.push([]);
+                const size = obj.polygon.length;
+                for (let i = 0; i < size; i++)
+                {
+                    map.bunkerPolygons[map.bunkerPolygons.length-1].push(new Vec2(obj.polygon[i].x + obj.x, obj.polygon[i].y + obj.y));
+                }
+            }
+        });
 
         return map;
     }
@@ -335,7 +509,7 @@ class Map {
 
 const app = new Pixi.Application();
 globalThis.__PIXI_APP__ = app;
-await app.init({ background: '#000000ff', resizeTo: window });
+await app.init({ background: "rgb(0, 212, 71)", resizeTo: window });
 document.body.appendChild(app.canvas);
 const gameContainer = new Pixi.Container();
 app.stage.addChild(gameContainer);

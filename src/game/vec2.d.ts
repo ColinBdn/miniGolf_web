@@ -6,7 +6,7 @@ declare module 'vec2'
         y: number;
     
         constructor(xy: number[] | { x: number; y: number });
-        constructor(x: number, y: number);
+        constructor(x: number=0, y: number=0);
     
         static fromArray(xy: number[]): Vec2;
     
