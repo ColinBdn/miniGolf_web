@@ -1,0 +1,446 @@
+import * as Sat from 'sat';
+import Vec2 from 'vec2';
+import 'pixi.js/math-extras';
+import * as Pixi from 'pixi.js';
+import * as Utils from './utils'
+
+
+const debug = true;
+var gameContainer: Pixi.Container | undefined = undefined;
+var app: Pixi.Application | undefined = undefined;
+var deltaTime: number = 0;
+
+
+export function init(_gameContainer: Pixi.Container, _app: Pixi.Application)
+{
+    gameContainer = _gameContainer;
+    app = _app;
+}
+
+export function setDeltaTime(_deltaTime: number)
+{
+    deltaTime = _deltaTime;
+}
+
+
+class Object
+{
+    private position: Vec2 = new Vec2;
+    debug_graphics: Pixi.Graphics = new Pixi.Graphics;
+
+    public setPos(x: number, y: number)
+    {
+        this.position.x = x;
+        this.position.y = y;
+    }
+
+    public setPosX(x: number)
+    {
+        this.position.x = x;
+    }
+
+    public setPosY(y: number)
+    {
+        this.position.y = y;
+    }
+
+    public getPosRef()
+    {
+        return this.position;
+    }
+
+    public getPosClone()
+    {
+        return this.position.clone();
+    }
+
+    public getPosX()
+    {
+        return this.position.x;
+    }
+    public getPosY()
+    {
+        return this.position.y;
+    }
+}
+
+
+class PolygonObject extends Object
+{
+    polygon: Sat.Polygon;
+
+    public constructor(points: Vec2[])
+    {
+        super();
+        this.polygon = new Sat.Polygon(new Sat.Vector(0, 0), Utils.vec2ToSatVector_array(points));
+        if (debug)
+        {
+            this.debug_graphics.poly(points).stroke({width: 3, color: 'red'});
+            gameContainer?.addChild(this.debug_graphics)
+        }
+    }
+
+    private updatePos(): void
+    {
+        this.polygon.pos = Utils.vec2ToSatVector(this.getPosClone())
+        this.debug_graphics.position = this.getPosClone();
+    }
+}
+
+class LineObject extends Object
+{
+    polygon: Sat.Polygon;
+
+    public constructor(start: Vec2, end: Vec2)
+    {
+        super();
+        this.polygon = new Sat.Polygon(new Sat.Vector(0, 0), [Utils.vec2ToSatVector(start), Utils.vec2ToSatVector(end)]);
+
+        if (debug)
+        {
+            this.debug_graphics.poly([start, end]).stroke({width: 3, color: 'red'});
+            gameContainer?.addChild(this.debug_graphics)
+        }
+    }
+
+    private updatePos(): void
+    {
+        this.polygon.pos = Utils.vec2ToSatVector(this.getPosClone())
+        this.debug_graphics.position = this.getPosClone();
+    }
+}
+
+class CircleObject extends Object
+{
+    circle: Sat.Circle;
+    public constructor(pos: Vec2, rad: number)
+    {
+        super();
+        this.circle = new Sat.Circle(Utils.vec2ToSatVector(pos), rad);
+        this.setPos(pos.x, pos.y);
+
+        if (debug)
+        {
+            this.debug_graphics.circle(pos.x, pos.y, rad).stroke({width: 3, color: 'red'});
+            gameContainer?.addChild(this.debug_graphics)
+        }
+    }
+
+    public updatePos(): void
+    {
+        this.circle.pos = Utils.vec2ToSatVector(this.getPosClone())
+        this.debug_graphics.position = this.getPosClone();
+    }
+}
+
+
+class Ground extends PolygonObject
+{
+}
+
+class Water extends Ground
+{
+}
+
+class Bunker extends Ground
+{
+}
+
+
+export class StraightWall extends LineObject
+{
+}
+
+export class CircleWall extends CircleObject
+{
+}
+
+
+
+export class Physics {
+    straightWall: StraightWall[] = [];
+    circleWall: CircleWall[] = [];
+
+    ball!: Ball;
+    hole!: CircleObject;
+    start!: Vec2;
+    debug_start: Pixi.Graphics = new Pixi.Graphics();
+
+
+    debug: boolean = true;
+
+    debug_ballNormalLine: Pixi.Graphics = new Pixi.Graphics();
+    debug_ballCircle: Pixi.Graphics = new Pixi.Graphics();
+    debug_ballVelocityLine: Pixi.Graphics = new Pixi.Graphics();
+
+
+
+    public constructor()
+    {
+        if (gameContainer == undefined)
+        {
+            console.log("gameContainer is undefined")
+        }
+
+        this.ball = new Ball();
+        this.debug_ballCircle.circle(0, 0, this.ball.radius).stroke({ width: 2, color: 'red' });
+
+        if (debug)
+        {
+            gameContainer?.addChild(this.debug_ballCircle);
+            gameContainer?.addChild(this.debug_ballNormalLine);
+            gameContainer?.addChild(this.debug_ballVelocityLine);
+        }
+    }
+
+
+
+
+
+    public setStart(start: Vec2)
+    {
+        this.start = start;
+        this.debug_start.rect(start.x-20, start.y-20, 40, 40).stroke({ width: 2, color: 'red' });
+        this.ball.setPosX(start.x);
+        this.ball.setPosY(start.y);
+        if (debug) gameContainer?.addChild(this.debug_start);
+    }
+
+    public setHole(hole: Utils.Circle)
+    {
+        this.hole = new CircleObject(new Vec2(hole.pos.x+hole.radius, hole.pos.y+hole.radius), hole.radius);
+    }
+
+
+    public addStraightWall(wall: StraightWall)
+    {
+        this.straightWall.push(wall)
+    }
+
+    public addCircleWall(wall: CircleWall)
+    {
+        this.circleWall.push(wall)
+    }
+
+
+
+    public update()
+    {
+        this.ball.update();
+        this.updateCollision();
+        this.updateHole();
+        // this.updateGround();
+    }
+
+
+    private updateCollision()
+    {
+        if (this.ball == null) throw "[ Physics ] ball is not set";
+        if (this.start == null) throw "[ Physics ] start is not set";
+        if (this.hole == null) throw "[ Physics ] hole is not set";
+
+
+
+        this.debug_ballNormalLine.clear();
+        this.debug_ballVelocityLine.clear();
+        
+        const normalizedVelocity = this.ball.velocity.clone().normalize();
+        this.debug_ballVelocityLine.moveTo(this.ball.getPosX(), this.ball.getPosY())
+                .lineTo(this.ball.getPosX() + normalizedVelocity.x * 100, this.ball.getPosY() + normalizedVelocity.y * 100)
+                .stroke({ width: 2, color: 'blue' });
+        
+
+        const collidedReponses: Sat.Response[] = [];
+                
+        this.straightWall.forEach(polygonObj =>
+        {
+            const response = new Sat.Response();
+            const collide = Sat.testPolygonCircle(polygonObj.polygon, this.ball.circle, response);
+            if (collide)
+            {
+                collidedReponses.push(response);
+            }
+        });
+
+        this.circleWall.forEach(circleObj =>
+        {
+            const response = new Sat.Response();
+            const collide = Sat.testCircleCircle(circleObj.circle, this.ball.circle, response);
+            if (collide)
+            {
+                collidedReponses.push(response);
+            }
+        });
+        
+        if (collidedReponses.length>0)
+        {
+            const bestReponse = collidedReponses.reduce((prev, current) => (prev.overlap > current.overlap) ? prev : current);
+            this.debug_ballNormalLine.moveTo(this.ball.getPosX(), this.ball.getPosY())
+                    .lineTo(this.ball.getPosX() + bestReponse.overlapN.x * 100, this.ball.getPosY() + bestReponse.overlapN.y * 100)
+                    .stroke({ width: 4, color: 'red' });
+        
+            const angleWithNormal = this.ball.velocity.angleTo(new Vec2(-bestReponse.overlapN.x, -bestReponse.overlapN.y));
+            this.ball.velocity.rotate(Math.PI);
+            this.ball.velocity.rotate(2*angleWithNormal);
+            this.ball.getPosRef().x += bestReponse.overlapV.x;
+            this.ball.getPosRef().y += bestReponse.overlapV.y;
+        }
+    }
+
+
+
+    private updateHole()
+    {
+        if (Sat.testCircleCircle(this.ball.circle, this.hole.circle))
+        {
+            let dir = this.ball.getPosClone().subtract(this.hole.getPosClone());
+            let length = dir.length();
+            dir.normalize();
+
+            if (length>1)
+            {
+                let toSubstract = new Vec2(dir.x, dir.y).multiply(8).divide(100);
+                console.log(toSubstract.length());
+                this.ball.velocity.subtract(toSubstract);
+            }
+            else
+            {
+                this.ball.velocity.set(0, 0);
+                this.ball.setPos(this.start.x, this.start.y);
+            }
+        }
+
+    }
+
+    // private updateGround()
+    // {
+    //     this.water_polygons.forEach(polygon =>
+    //     {
+    //         const response = new Sat.Response();
+    //         const collide = Sat.testPolygonCircle(polygon, this.ballCircle, response);
+    //         if (collide)
+    //         {
+    //             this.ball.velocity.set(0, 0);
+    //             this.ball.position.set(this.start.x, this.start.y);
+    //         }
+    //     });
+
+
+    //     this.bunker_polygons.forEach(polygon =>
+    //     {
+    //         const response = new Sat.Response();
+    //         const collide = Sat.testPolygonCircle(polygon, this.ballCircle, response);
+    //         if (collide)
+    //         {
+    //             this.ball.frictionMultiplier = 5;
+    //         }
+    //         else
+    //         {
+    //             this.ball.frictionMultiplier = 1;
+    //         }
+    //     });
+    // }
+
+
+}
+
+
+
+
+
+
+export class Ball extends CircleObject
+{
+    ballSprite: Pixi.Graphics;
+    dragLineSprite: Pixi.Graphics;
+
+    velocity: Vec2;
+    radius: number = 10;
+
+    clicking: boolean;
+
+    friction = 0.02;
+    frictionMultiplier = 1;
+    forceMultiplier = 10;
+    maxForce = 150;
+
+
+    public constructor()
+    {
+        super(new Vec2(0, 0), 0);
+        this.circle.r = this.radius;
+
+        this.ballSprite = new Pixi.Graphics().circle(0, 0, this.radius).fill('blue');
+        this.dragLineSprite = new Pixi.Graphics();
+        this.velocity = new Vec2();
+        this.clicking = false;
+        this.initBallSprite();
+    }
+
+    public update()
+    {
+        this.getPosRef().add(this.velocity.multiply(deltaTime, true))
+        this.updatePos();
+
+        this.ballSprite.position.set(this.getPosX(), this.getPosY());
+        this.velocity.x -= this.friction*this.frictionMultiplier * this.velocity.x;
+        this.velocity.y -= this.friction*this.frictionMultiplier * this.velocity.y;
+    }
+
+
+    private initBallSprite()
+    {
+        gameContainer?.addChild(this.ballSprite);
+
+        this.ballSprite.eventMode = 'dynamic';
+        this.ballSprite.on("pointerdown", (e) => this.onStartClicking(e));
+        this.ballSprite.on("pointerupoutside", (e) => this.onStopClicking(e));
+        this.ballSprite.on("pointerup", (e) => this.onStopClicking(e));
+        // this.ballSprite.on("globalpointermove", (e) => this.onGlobalMove(e));
+    }
+
+    private onGlobalMove(e: Pixi.FederatedPointerEvent)
+    {
+        this.setPosX(e.x);
+        this.setPosY(e.y);
+    }
+
+    private onStartClicking(e: Pixi.FederatedPointerEvent)
+    {
+        if (this.velocity.length()>0.05) return;
+        console.log("clicking")
+        this.clicking = true;
+        this.ballSprite.on("globalpointermove", (e) => this.onPointerMove(e));
+        gameContainer?.addChild(this.dragLineSprite);
+    }
+
+    private onPointerMove(e: Pixi.FederatedPointerEvent)
+    {
+        if (!this.clicking) return;
+        this.dragLineSprite.clear();
+
+        const dir = new Pixi.Point(e.x - this.getPosX(), e.y - this.getPosY());
+        var magnitude = dir.magnitude();
+        magnitude = Math.min(magnitude, this.maxForce);
+        const dirNorm = dir.normalize();
+
+        this.dragLineSprite.moveTo(this.getPosX(), this.getPosY()).lineTo(this.getPosX() + dirNorm.x * magnitude, this.getPosY() + dirNorm.y * magnitude).stroke({ width: 5, color: 0xff0000 })
+    }
+
+    private onStopClicking(e: Pixi.FederatedPointerEvent)
+    {
+        if (!this.clicking) return;
+        else this.clicking = false;
+        this.ballSprite.off("globalpointermove");
+        this.dragLineSprite.clear();
+        gameContainer?.removeChild(this.dragLineSprite);
+
+        const dir = new Vec2(e.x - this.ballSprite.x, e.y - this.ballSprite.y);
+        var magnitude = dir.length();
+        magnitude = Math.min(magnitude, this.maxForce);
+        const dirNorm = dir.normalize();
+
+        this.velocity.x = -dirNorm.x / 100.0 * this.forceMultiplier * magnitude;
+        this.velocity.y = -dirNorm.y / 100.0 * this.forceMultiplier * magnitude;
+    }
+}
