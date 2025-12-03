@@ -21,5 +21,5 @@ export function vec2ToSatVector(vec: Vec2)
 
 export function vec2ToSatVector_array(vecs: Vec2[])
 {
-    return vecs.map(v => new SAT.Vector(v.x, v.y));
+    return vecs.map(v => new Sat.Vector(v.x, v.y));
 }

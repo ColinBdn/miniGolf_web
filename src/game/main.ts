@@ -12,13 +12,23 @@ import * as Physics from './physics';
 class Game {
     maps!: Map[];
     physics!: Physics.Physics;
-
+    ball!: Physics.Ball;
+    score = 0;
+    
     static async create(): Promise<Game> {
         const game = new Game;
         game.maps = [await Map.create("testMap.json")]
-        game.physics = new Physics.Physics();
+
+        game.ball = new Physics.Ball(() => game.onShot())
+        game.physics = new Physics.Physics(game.ball);
         game.loadMap(0);
         return game;
+    }
+
+    private onShot()
+    {
+        this.score+=1;
+        console.log("score:", this.score);
     }
 
     private loadMap(id: number)
@@ -29,6 +39,9 @@ class Game {
         map.sprite.position.set(ajustX, ajustY);
         gameContainer.addChild(map.sprite);
 
+
+        this.physics.setStart(map.start.add(ajustX, ajustY, true));
+        this.physics.setHole(new Circle(map.hole.pos.add(ajustX, ajustY, true), map.hole.radius));
         
         map.collision_lines.forEach(polygon =>
         {
@@ -44,42 +57,26 @@ class Game {
             this.physics.addStraightWall(new Physics.StraightWall(start, end));
         });
 
-        // map.bunkerPolygons.forEach(polygon =>
-        // {
-        //     const size = polygon.length;
-        //     for (let i = 0; i < size - 1; i++)
-        //     {
-        //         const start = polygon[i].clone().add(ajustX, ajustY);
-        //         const end = polygon[i + 1].clone().add(ajustX, ajustY);
-        //         this.physics.addBunkerPolygon(start, end);
-        //     }
-        //     const start = polygon[size - 1].clone().add(ajustX, ajustY);
-        //     const end = polygon[0].clone().add(ajustX, ajustY);
-        //     this.physics.addBunkerPolygon(start, end);
-        // });
-
-        // map.waterPolygons.forEach(polygon =>
-        // {
-        //     const size = polygon.length;
-        //     for (let i = 0; i < size - 1; i++)
-        //     {
-        //         const start = polygon[i].clone().add(ajustX, ajustY);
-        //         const end = polygon[i + 1].clone().add(ajustX, ajustY);
-        //         this.physics.addWaterLine(start, end);
-        //     }
-        //     const start = polygon[size - 1].clone().add(ajustX, ajustY);
-        //     const end = polygon[0].clone().add(ajustX, ajustY);
-        //     this.physics.addWaterLine(start, end);
-        // });
-
-
         map.collision_circles.forEach(circle =>
         {
             this.physics.addCircleWall(new Physics.CircleWall(circle.pos.add(ajustX+circle.radius, ajustY+circle.radius, true), circle.radius));
         });
 
-        this.physics.setStart(map.start.add(ajustX, ajustY, true));
-        this.physics.setHole(new Circle(map.hole.pos.add(ajustX, ajustY, true), map.hole.radius));
+
+
+        map.waterPolygons.forEach(polygon =>
+        {
+            const lake = new Physics.Lake(polygon)
+            lake.setPos(ajustX, ajustY);
+            this.physics.addGround(lake);
+        });
+
+        map.bunkerPolygons.forEach(polygon =>
+        {
+            const bunker = new Physics.Bunker(polygon)
+            bunker.setPos(ajustX, ajustY);
+            this.physics.addGround(bunker);
+        });
     }
 
     public update()
