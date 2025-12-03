@@ -1,33 +1,22 @@
-function setFlex(id) {
-    ele = document.getElementById(id);
-    ele.style.setProperty("display", "flex")    
-}
-function setNone(id) {
-    document.getElementById(id).style.display = "none";
-}
 
-function updateHiddenProfilePos()
+
+function buttonHandleMouseOver(self, hiddenMenuName)
 {
-    profilbutton = document.getElementById("profilbutton")
-    var rect = profilbutton.getBoundingClientRect();
-    profileButtonHeight = rect.top - rect.bottom
+    console.log("in", self)
+    hiddenProfile = document.getElementById(hiddenMenuName);
+    hiddenProfile.style.setProperty("display", "flex");
+
+    var buttonRect = self.getBoundingClientRect();
+    var hiddenProfileRect = hiddenProfile.getBoundingClientRect();
+    // // console.log(buttonRect)
     
-    hiddenProfile = document.getElementById("hprofile");
-    hiddenProfile.style.setProperty('top',rect.top+profileButtonHeight+'px'); 
-    hiddenProfile.style.setProperty('left',rect.right+'px'); 
-}    
-
-
-function buttonHandleMouseOver(name)
-{
-    if (name=='') return;
-    setFlex(name)
-    updateHiddenProfilePos();
+    hiddenProfile.style.setProperty('top',buttonRect.top+buttonRect.height/2-hiddenProfileRect.height/2+'px'); 
+    hiddenProfile.style.setProperty('left',buttonRect.right+'px'); 
 }
 
-function buttonHandleMouseOut(name)
+function buttonHandleMouseOut(self, hiddenMenuName)
 {
-    if (name=='') return;
-    console.log("out")
-    setNone(name)
+    console.log("out", self)
+    hiddenProfile = document.getElementById(hiddenMenuName);
+    hiddenProfile.style.setProperty("display", "none");
 }

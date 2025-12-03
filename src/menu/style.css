@@ -1,215 +1,227 @@
 body {
-  background-image: url("/public/img/mainmenu.jpg");
-  background-size: cover;
-  background-attachment: fixed;
+    background-image: url("/public/img/mainmenu.jpg");
+    background-size: cover;
+    background-attachment: fixed;
 
-  margin: 0;
-  display: flex;
-  flex-direction: column;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
 }
 
-.container {
-  display: flex;
-  height: 77vh;
-  width: 100vw;
-}
 
 header {
-
-  width: 100%;
-  height: 23%;
-  display: flex;
-  justify-content: center;  
-  align-items: center;      
+    width: 100%;
+    height: 30vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 
-.gamename{
-  display: flex;
-  flex-direction: column;
-  padding-top: 10vh;
+
+
+
+.title {
+    padding-top: 10vh;
+    font-size: 5vw;
+    border: black;
+    font-family: Arial, Helvetica, sans-serif;
+    text-align: center;
+    color: #fff;
+    text-shadow:
+        0.2svw 0 #000000,
+        -0.2svw 0 #000000,
+        0 0.2svw #000000,
+        0 -0.2svw #000000,
+        0.1svw 0.1svw #000000,
+        -0.1svw -0.1svw #000000,
+        0 0.1svw 0em #000000,
+        0 0.2svw 0em #ffffff,
+        0 0.3svw 0em #ffffff,
+        0 0.4svw 0em #efefef,
+        0 0.3svw 0.5svw rgba(0, 0, 0, 0.1);
+
+    animation: animate 5s linear infinite;
 }
 
-.texttitle{
-  font-size: 5vw;
-  border: black;
-  font-family: Arial, Helvetica, sans-serif;
-  text-align: center;
-  color: #fff;  
-  text-shadow: 
-  0.2svw 0 #000000, 
-  -0.2svw 0 #000000,
-  0 0.2svw #000000,
-  0 -0.2svw #000000,
-  0.1svw 0.1svw #000000,
-  -0.1svw -0.1svw #000000,
-  0 0.1svw 0em #000000,
-  0 0.2svw 0em #ffffff,
-  0 0.3svw 0em #ffffff,
-  0 0.4svw 0em #efefef,
-  0 0.3svw 0.5svw rgba(0,0,0,0.1);
+@keyframes animate {
+    0% {
+        transform: scale(1);
+    }
 
-  animation: animate 5s linear infinite;
-}
-
-@keyframes animate
-{
-  0%
-  {
-    transform: scale(1);
-  }
-  50%
-  {
-    transform: scale(1.2);
-  }
+    50% {
+        transform: scale(1.2);
+    }
 }
 
 
-.cloud-layer {
-  position: fixed;  
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 30vh;
-  pointer-events: none;   
-  overflow: hidden;
-  z-index: -1;            
+#cloudLayer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 30vh;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: -1;
 }
 
 .cloud {
-  position: absolute;
-  width: 25vw;
-  opacity: 0.9;
-  animation: moveClouds 60s linear infinite;
+    position: absolute;
+    opacity: 0.9;
+    animation: moveClouds 60s linear infinite;
 }
 
 
-.c1 { width: 2wv; height: auto; top: 2%; left: 22em;   animation-duration: 55s; }
-.c2 { width: 5wv; height: auto; top: 25%; left: 50em; animation-duration: 70s; }
-.c3 { width: 2wv; height: auto; top: 1%; left: -23em; animation-duration: 80s; }
-.c4 { width: 1wv; height: auto; top: 22%; left: -50em; animation-duration: 65s; }
-.c5 { width: 3wv; height: auto; top: 12%; left: -2em; animation-duration: 30s; }
+.c1 {
+    height: auto;
+    top: 2%;
+    left: 22em;
+    animation-duration: 55s;
+}
+
+.c2 {
+    height: auto;
+    top: 25%;
+    left: 50em;
+    animation-duration: 70s;
+}
+
+.c3 {
+    height: auto;
+    top: 1%;
+    left: -23em;
+    animation-duration: 80s;
+}
+
+.c4 {
+    height: auto;
+    top: 22%;
+    left: -50em;
+    animation-duration: 65s;
+}
+
+.c5 {
+    height: auto;
+    top: 12%;
+    left: -2em;
+    animation-duration: 30s;
+}
 
 @keyframes moveClouds {
-  from { transform: translateX(-20vw); }
-  to   { transform: translateX(100vw); }
+    from {
+        transform: translateX(-20vw);
+    }
+
+    to {
+        transform: translateX(100vw);
+    }
 }
 
 
 
-.side-buttons {
+
+.container {
     display: flex;
-    
+    height: 70vh;
+    width: 100vw;
+}
+
+
+.sideButtons {
+    display: flex;
     flex-direction: column;
     width: 25vw;
     gap: 1vw;
     padding: 1vw;
     justify-content: center;
-
 }
 
 
 
-.side-buttons div {
-  padding-right: 5%;
-  height: 5vw;
-  border: 0.2vw solid #145b3b;    
-  border-radius: 0.5vw;          
-
-  box-shadow: inset 0 0 0.6vw rgba(0,0,0,0.2);
-  cursor: pointer;
-  transition: 
-    transform 0.2s ease,
-    margin 0.2s ease;  
-
+.sideButtons div {
+    padding-right: 5vw;
+    height: 5vw;
+    border: 0.2vw solid #ff0000;
 }
 
-.side-buttons button {
-  height: 100%;
-  width: 100%;
+.menuButton {
+    height: 100%;
+    width: 100%;
 
-  font-size: 2vw;
-  background: #2da36d;          
-  border: 0.2vw solid #145b3b;    
-  border-radius: 0.5vw;          
+    font-size: 2vw;
+    background: #2da36d;
+    border: 0.2vw solid #145b3b;
+    border-radius: 0.5vw;
 
-  color: #fff;
-  text-align: center;
+    color: #fff;
+    text-align: center;
 
-  font-family: "Impact", sans-serif;
-  color: antiquewhite;
-  box-shadow: inset 0 0 0.6vw rgba(0,0,0,0.2);
+    font-family: "Impact", sans-serif;
+    color: antiquewhite;
+    box-shadow: inset 0 0 0.6vw rgba(0, 0, 0, 0.2);
 }
 
 
-.side-buttons>div:hover{
-  transform: scale(1.2) translateX(3vw);
-  transition: 
-    transform 0.2s ease, 
-    margin 0.2s ease, 
-    font-size 0.2s ease;
-  height: 11vw;
-  margin: 5% 0;
+.sideButtons div:hover {
+    transform: scale(1.2) translateX(3vw);
+    transition:
+        transform 0.3s ease,
+        height 0.3s ease,
+        margin 0.3s ease,
+        font-size 0.3s ease;
+    height: 11vw;
+    margin: 5% 0;
 }
 
-.side-buttons button:hover {
-    background: #02ac13; 
+.sideButtons button:hover {
+    background: #02ac13;
 }
 
-.play button:hover{
-  background: #ffc401;
-  transform: scale(2.2) translateX(3.9rem);
-  transition: 
-    transform 0.2s ease,
-    margin 0.2s ease,
-    font-size 0.2s ease;
-  height: 80px;
-  margin: 50px 0;
+
+
+
+.hiddenMenuTitle {
+    font-size: 2em;
+    padding-bottom: 1vw;
+    margin-bottom: 1vw;
+    padding-top: 2vw;
+    align-self: center;
+    border-bottom: 2px solid #ffffff;
+    color: #ffffff;
+    width: 13vw;
 }
 
-.play button{
-      width: 13rem;
+.hiddenMenuButton {
+    border: none;
+    padding: 2vw;
+    text-align: left;
+    background-color: #2da36d;
+    color: #ffffff;
 }
 
-.menutitle{
-  font-size: 2em;
-  padding-bottom:1vw ;
-  margin-bottom:1vw ;
-  padding-top: 2vw;
-  align-self: center;
-  border-bottom: 2px solid #ffffff;
-  color: #ffffff;
-  width: 13vw;
-}
-.menubutton{
-  border: none;
-  padding: 2vw;
-  text-align: left;
-  background-color: #2da36d;
-  color: #ffffff;
-}
-
-.menubutton:hover{
-  background: #02ac13; 
-  font-size: 1em;
-  transition: 
-    font-size 0.2s ease;
-  border: 0.1vw solid rgb(255, 255, 255);
+.hiddenMenuButton:hover {
+    background: #02ac13;
+    font-size: 1em;
+    transition:
+        font-size 0.2s ease;
+    border: 0.1vw solid rgb(255, 255, 255);
 }
 
 
 .hiddenmenu>div {
-  position: absolute;
-  width: 16vw;
-  border-top-right-radius: 1em;
-  border-top-left-radius: 1em;
-  border-bottom-left-radius: 0.3em;
-  border-bottom-right-radius: 0.3em;
+    position: absolute;
+    width: 16vw;
+    border-top-right-radius: 1em;
+    border-top-left-radius: 1em;
+    border-bottom-left-radius: 0.3em;
+    border-bottom-right-radius: 0.3em;
 
-  padding: 0.3vw 0.5vw;
-  gap: 0.2vw;
-  background-color: #2da36d;
-  display: none;
-  /* display: flex; */
-  flex-direction: column;;
+    padding: 0.3vw 0.5vw;
+    gap: 0.2vw;
+    background-color: #2da36d;
+
+    z-index: -1;
+    display: none;
+    flex-direction: column;
 }
