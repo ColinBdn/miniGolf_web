@@ -1,34 +1,43 @@
 <html>
     <head>
-        <meta charset="utf-8">
-        <link rel="stylesheet" href="style.css">       
+        <script src="index.js" defer></script>
+        <link rel="stylesheet" href="style.css">  
+        <meta charset="utf-8">     
     </head>
     <body>
-        <div class="cloud-layer">
-            <img src="/public/img/cloud1.png" class="cloud c1">
-            <img src="/public/img/cloud2.png" class="cloud c2">
-            <img src="/public/img/cloud3.png" class="cloud c3">
-            <img src="/public/img/cloud4.png" class="cloud c4">
-            <img src="/public/img/cloud4.png" class="cloud c5">
-        </div>
         <header>
-
+            <div class="cloud-layer">
+                <img src="/img/cloud1.png" class="cloud c1">
+                <img src="/img/cloud2.png" class="cloud c2">
+                <img src="/img/cloud3.png" class="cloud c3">
+                <img src="/img/cloud4.png" class="cloud c4">
+                <img src="/img/cloud4.png" class="cloud c5">
+            </div>
             <div class="gamename">
                 <div class="texttitle">MEIN<br>E-GOLF</div>
             </div>
-
+            <div class="Profile"></div>
         </header>
-        <div class="Profile">
-
-        </div>
-
+        
         <div class="container">
-        <div class="side-buttons">
-            <button>Jouer</button>
-            <button>Classments</button>
-            <button>Replays</button>
-            <button>Paramètres</button>
-            <button>Quitter</button>
+            <div class="side-buttons">
+                <div><button onmouseover="buttonHandleMouseOver('')">Jouer</button></div>
+                <div><button onmouseover="buttonHandleMouseOver('')">Classments</button></div>
+                <div><button onmouseover="buttonHandleMouseOver('')">Replays</button></div>
+                <div><button onmouseover="buttonHandleMouseOver('')">Paramètres</button></div>
+                
+                <div onmouseover="buttonHandleMouseOver('hprofile')" onmouseout="buttonHandleMouseOut('hprofile')">
+                    <button id = "profilbutton">Profile</button>
+                </div>
+            </div>
+            <div class="hiddenmenu">
+                <div id="hprofile">
+                    <div class="menutitle">Profil<br></div>
+                    <button class="menubutton">Mon Compte</button>
+                    <button class="menubutton">Succès</button>                
+                    <button class="menubutton">Deconnexion</button>
+                </div>
+            </div>
         </div>
     </body>
 </html>
