@@ -5,7 +5,7 @@ import * as Pixi from 'pixi.js';
 import * as Utils from './utils'
 
 
-const debug = true;
+const debug = false;
 var gameContainer: Pixi.Container | undefined = undefined;
 var app: Pixi.Application | undefined = undefined;
 var deltaTime: number = 0;
@@ -305,8 +305,9 @@ export class Physics {
             {
                 collidedReponses.push(response);
             }
-        });
-        
+        }); 
+
+
         if (collidedReponses.length>0)
         {
             const bestReponse = collidedReponses.reduce((prev, current) => (prev.overlap > current.overlap) ? prev : current);

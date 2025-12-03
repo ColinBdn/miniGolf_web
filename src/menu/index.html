@@ -13,37 +13,42 @@
                 <img src="/img/cloud4.png" class="cloud c4">
                 <img src="/img/cloud4.png" class="cloud c5">
             </div>
-            
             <div class="title">MEIN<br>E-GOLF</div>
-
             <div class="profile"></div>
         </header>
         
         <div class="container">
             <div class="sideButtons">
-                <div>
-                    <button class="menuButton">Jouer</button>
+                <div onmouseenter="buttonEnter(this, '')" onmouseleave="buttonLeave(this, '')">
+                    <button id="playButton" onclick="location.href='../game/';">Jouer</button>
                 </div>
-                <div>
-                    <button class="menuButton">Classments</button>
+                <div onmouseenter="buttonEnter(this, '')" onmouseleave="buttonLeave(this, '')">
+                    <button id="leaderboardButton">Classments</button>
                 </div>
-                <div>
-                    <button class="menuButton">Replays</button>
+                <div onmouseenter="buttonEnter(this, 'TestMenu')" onmouseleave="buttonLeave(this, 'TestMenu')">
+                    <button id="replaysButton">Replays</button>
                 </div>
-                <div>
-                    <button class="menuButton">Paramètres</button>
+                <div onmouseenter="buttonEnter(this, '')" onmouseleave="buttonLeave(this, '')">
+                    <button id="settingsButton">Paramètres</button>
                 </div>
                 
-                <div onmouseenter="buttonHandleMouseOver(this, 'profile')" onmouseleave="buttonHandleMouseOut(this, 'profile')">
-                    <button class="menuButton">Profile</button>
+                <div onmouseenter="buttonEnter(this, 'profileMenu')" onmouseleave="buttonLeave(this, 'profileMenu')">
+                    <button id="profileButton">Profile</button>
                 </div>
             </div>
-            <div class="hiddenmenu">
-                <div id="profile">
-                    <div class="hiddenMenuTitle">Profil<br></div>
+            <div class="hiddenMenu">
+                <div id="profileMenu" onmouseenter="hiddenEnter(this, 'profileButton')" onmouseleave="hiddenLeave(this, 'profileButton')">
+                    <div class="hiddenMenuTitle">Profil</div>
                     <button class="hiddenMenuButton">Mon Compte</button>
                     <button class="hiddenMenuButton">Succès</button>                
                     <button class="hiddenMenuButton">Deconnexion</button>
+                </div>
+
+                <div id="TestMenu" onmouseenter="hiddenEnter(this, 'replaysButton')" onmouseleave="hiddenLeave(this, 'replaysButton')">
+                    <div class="hiddenMenuTitle">Test</div>
+                    <button class="hiddenMenuButton">Test1</button>
+                    <button class="hiddenMenuButton">Test2</button>                
+                    <button class="hiddenMenuButton">Test3</button>
                 </div>
             </div>
         </div>
