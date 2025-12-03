@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="1" nextlayerid="4" nextobjectid="6">
+ <editorsettings>
+  <export target="../../../public/maps/troll.tmj" format="json"/>
+ </editorsettings>
+ <imagelayer id="2" name="image">
+  <image source="../../../public/maps/troll.png" width="250" height="248"/>
+ </imagelayer>
+ <objectgroup id="3" name="collisions">
+  <object id="1" type="polygon" x="82.9091" y="192.364">
+   <polygon points="1,1.5 18.9091,-127.273 12.7159,-131.77 10.1194,-135.886 10.2159,-140.301 13.6996,-144.407 18.3518,-147.494 24.3953,-150.016 29.1344,-150.972 43.5885,-150.876 48.2291,-149.553 54.1141,-147.182 57.8735,-144.164 60.6561,-140.364 60.7866,-136.364 59.2648,-133.233 55.7431,-129.842 51.8925,-127.519 71.0909,0.948864"/>
+  </object>
+  <object id="3" type="polygon" x="105.875" y="52.0625">
+   <polygon points="0,0 1.09375,3.28125 6.28125,5.875 18.9375,5.96875 23.9688,3.21875 24.875,-0.90625 18.1563,3.96875 7.25,3.875"/>
+  </object>
+  <object id="4" type="circle" x="107.978" y="45.4667" width="5.17778" height="5.31111">
+   <ellipse/>
+  </object>
+  <object id="5" type="circle" x="124" y="45.6444" width="4.72552" height="4.72636">
+   <ellipse/>
+  </object>
+ </objectgroup>
+</map>
