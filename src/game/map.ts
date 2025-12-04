@@ -27,7 +27,7 @@ export default class Map
         const mapJson = await response.json();
 
         const testMap_image = mapJson.layers.find((l:any) => l.name === "image");
-        const testMap_texture = await Pixi.Assets.load("/maps/" + testMap_image?.image as String);
+        const testMap_texture = await Pixi.Assets.load("/maps/" + testMap_image?.image as string);
         map.sprite.texture = testMap_texture
         map.sprite.zIndex = -1;
 

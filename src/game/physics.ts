@@ -6,10 +6,10 @@ import * as Utils from './utils'
 
 
 const debug = false;
-var gameContainer: Pixi.Container | undefined = undefined;
-var app: Pixi.Application | undefined = undefined;
-var deltaTime: number = 0;
-var ratio: number = 1;
+let gameContainer: Pixi.Container | undefined = undefined;
+let app: Pixi.Application | undefined = undefined;
+let deltaTime: number = 0;
+let ratio: number = 1;
 
 export function init(_gameContainer: Pixi.Container, _app: Pixi.Application)
 {
@@ -334,13 +334,13 @@ export class Physics {
     {
         if (Sat.testCircleCircle(this.ball.circle, this.hole.circle))
         {
-            let dir = this.ball.getPosClone().subtract(this.hole.getPosClone());
-            let length = dir.length();
+            const dir = this.ball.getPosClone().subtract(this.hole.getPosClone());
+            const length = dir.length();
             dir.normalize();
 
             if (length>1)
             {
-                let toSubstract = new Vec2(dir.x, dir.y).multiply(8).divide(100);
+                const toSubstract = new Vec2(dir.x, dir.y).multiply(8).divide(100);
                 this.ball.velocity.subtract(toSubstract);
             }
             else

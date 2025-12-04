@@ -46,7 +46,7 @@ function buttonLeave(self, hiddenMenuName)
     button.classList.remove('hover');
     button.style.removeProperty("background", "#02ac13");
     if (hiddenMenuName == '') return;
-    hiddenProfile = document.getElementById(hiddenMenuName);
+    const hiddenProfile = document.getElementById(hiddenMenuName);
     hiddenProfile.style.setProperty("display", "none");
 }
 
@@ -145,9 +145,19 @@ function setDesktop()
     }
 }
 
-
-
+let buttonStartPos;
+let buttonHeight;
+let buttonGap;
+let vh;
+let vw;
+let ratio;
 let shouldRecalculate = true;
+let mobileLayout = false;
+window.buttonEnter = buttonEnter;
+window.buttonLeave = buttonLeave;
+window.hiddenEnter = hiddenEnter;
+window.hiddenLeave = hiddenLeave;
+
 recalculateIfNeeded();
 checkMobile();
 
@@ -156,3 +166,6 @@ window.addEventListener('resize', function(event)
     shouldRecalculate = true;
     checkMobile();
 }, true);
+
+
+

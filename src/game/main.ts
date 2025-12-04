@@ -8,7 +8,6 @@ import * as Physics from './physics';
 
 
 
-
 class Game {
     maps!: Map[];
     physics!: Physics.Physics;
@@ -91,14 +90,8 @@ class Game {
 
 
 
-
-
-
-
-const app = new Pixi.Application();
-globalThis.__PIXI_APP__ = app;
-await app.init({background: "rgb(0, 212, 71)", resizeTo: window });
-
+var app: Pixi.Application;
+var gameContainer: Pixi.Container;
 
 function handleResize(first: boolean = false)
 {
@@ -117,24 +110,34 @@ function handleResize(first: boolean = false)
     Physics.setRatio(ratio)
 }
 
-
-document.body.appendChild(app.canvas);
-const gameContainer = new Pixi.Container();
-gameContainer.enableRenderGroup()
-app.stage.addChild(gameContainer);
-Physics.init(gameContainer, app);
-
-handleResize(true);
-window.addEventListener('resize', function()
+async function startApp()
 {
-    handleResize();
-}, true);
+    app = new Pixi.Application();
+    globalThis.__PIXI_APP__ = app;
+    await app.init({background: "rgb(0, 212, 71)", resizeTo: window });
 
-var deltaTime = 0;
-const game = await Game.create();
+    document.body.appendChild(app.canvas);
+    gameContainer = new Pixi.Container();
+    gameContainer.enableRenderGroup()
+    app.stage.addChild(gameContainer);
+    Physics.init(gameContainer, app);
 
-app.ticker.add((ticker) => {
-    deltaTime = ticker.deltaTime;
-    Physics.setDeltaTime(deltaTime)
-    game.update();
-});
+    handleResize(true);
+    window.addEventListener('resize', function()
+    {
+        handleResize();
+    }, true);
+
+    var deltaTime = 0;
+    const game = await Game.create();
+    console.log("test4");
+
+    app.ticker.add((ticker) => {
+        deltaTime = ticker.deltaTime;
+        Physics.setDeltaTime(deltaTime)
+        game.update();
+    });
+    console.log("test5");
+}
+
+startApp()
