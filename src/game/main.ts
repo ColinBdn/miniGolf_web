@@ -1,11 +1,8 @@
 import * as Pixi from 'pixi.js';
 import 'pixi.js/math-extras';
-
 import Map from './map'
 import { Circle } from './utils'
 import * as Physics from './physics';
-
-
 
 
 class Game {
@@ -130,14 +127,12 @@ async function startApp()
 
     var deltaTime = 0;
     const game = await Game.create();
-    console.log("test4");
 
     app.ticker.add((ticker) => {
         deltaTime = ticker.deltaTime;
         Physics.setDeltaTime(deltaTime)
         game.update();
     });
-    console.log("test5");
 }
 
 startApp()
