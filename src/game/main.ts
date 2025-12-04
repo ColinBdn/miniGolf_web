@@ -97,13 +97,38 @@ class Game {
 
 const app = new Pixi.Application();
 globalThis.__PIXI_APP__ = app;
-await app.init({ background: "rgb(0, 212, 71)", resizeTo: window });
+await app.init({background: "rgb(0, 212, 71)", resizeTo: window });
+
+
+function handleResize(first: boolean = false)
+{
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    var ratio = Math.min(vh/900, vw/600)
+    gameContainer.scale.x = ratio;
+    gameContainer.scale.y = ratio;
+    gameContainer.x = window.innerWidth/2;
+    gameContainer.y = window.innerHeight/2;
+    if (first)
+    {
+        gameContainer.pivot.x = window.innerWidth/2;
+        gameContainer.pivot.y = window.innerHeight/2;
+    }
+    Physics.setRatio(ratio)
+}
+
+
 document.body.appendChild(app.canvas);
 const gameContainer = new Pixi.Container();
+gameContainer.enableRenderGroup()
 app.stage.addChild(gameContainer);
-Physics.init(gameContainer, app)
+Physics.init(gameContainer, app);
 
-
+handleResize(true);
+window.addEventListener('resize', function()
+{
+    handleResize();
+}, true);
 
 var deltaTime = 0;
 const game = await Game.create();
@@ -113,50 +138,3 @@ app.ticker.add((ticker) => {
     Physics.setDeltaTime(deltaTime)
     game.update();
 });
-
-
-
-
-// const testPolyDebug = new Pixi.Graphics().poly([50, 50, 200, 50, 200, 200]).stroke({width:3, color:'red'});
-// const testNormalLine = new Pixi.Graphics();
-// gameContainer.addChild(testPolyDebug)
-// gameContainer.addChild(testNormalLine)
-
-// const testPoly = new Sat.Polygon(new Sat.Vector(50, 50), [new Sat.Vector(0, 0), new Sat.Vector(150, 0), new Sat.Vector(150, 150)])
-
-// app.ticker.add((ticker) => {
-//     testNormalLine.clear()
-
-//     const respones = new Sat.Response();
-//     // const res = Sat.testCirclePolygon(game.physics.circle, testPoly, respones);
-//     const res = Sat.testPolygonCircle(testPoly, game.physics.circle, respones);
-//     if (res)
-//     {
-//         testNormalLine.moveTo(game.ball.position.x, game.ball.position.y).lineTo(game.ball.position.x + respones.overlapN.x*100, game.ball.position.y + respones.overlapN.y*100).stroke({width:2, color:'red'})   ;
-//         console.log("test collide");
-//     }
-// });
-
-
-
-//   normalLine.clear()
-//   if (res1 && res2)
-//   {
-//     if (response1.overlap>response2.overlap)
-//       normalLine.moveTo(ball.x, ball.y).lineTo(ball.x+response1.overlapN.x*100, ball.y+response1.overlapN.y*100).stroke({width:2, color:'red'})
-//     else if (response1.overlap<response2.overlap)
-//       normalLine.moveTo(ball.x, ball.y).lineTo(ball.x+response2.overlapN.x*100, ball.y+response2.overlapN.y*100).stroke({width:2, color:'red'})
-//     else
-//       normalLine.moveTo(ball.x, ball.y).lineTo(ball.x+0, ball.y+100).stroke({width:2, color:'red'})
-//     // console.log(response);
-//   }
-//   else if (res1)
-//   {
-//       normalLine.moveTo(ball.x, ball.y).lineTo(ball.x+response1.overlapN.x*100, ball.y+response1.overlapN.y*100).stroke({width:2, color:'red'})
-//   }
-//   else if (res2)
-//   {
-//       normalLine.moveTo(ball.x, ball.y).lineTo(ball.x+response2.overlapN.x*100, ball.y+response2.overlapN.y*100).stroke({width:2, color:'red'})
-//   }
-// }
-
