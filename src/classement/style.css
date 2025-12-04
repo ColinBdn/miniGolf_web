@@ -1,0 +1,95 @@
+body {
+    margin: 0;
+    padding: 0;
+    background: #1b1e23;
+    font-family: Arial, sans-serif;
+    color: #fff;
+
+}
+
+header{
+    display: flex;
+    flex-direction: row;
+    padding-bottom: 1vh;
+
+}
+
+
+.menuButton{
+    position: absolute;
+    top: 1vmin;
+    left: 1vmax;
+    transform: translate(-50%, -50%);
+}
+
+div>button{
+    position: relative;
+    top: 10vmin;
+    left: 10vmin;
+    text-align: center;
+    width:  10vmin;
+    height: 3.4vmin;
+    text-transform: uppercase;
+    border: none;
+    background-color:#1b1e23;;
+    color: rgb(160, 150, 132);
+    transition: 1.6s;
+}
+div>button:hover{
+
+    width:  11vmin;
+    height: 3.7vmin;
+    box-shadow: 0 5px 500px 0 inset, 0 5px 50px rgb(0, 198, 33)
+                0 5px 50px 0 inset, 0 5px 50px rgb(0, 198, 33);
+
+    text-shadow: 1vmin 0vmin 2vmin;
+
+}
+
+header>h1{
+    position: relative;
+    top: 1vmin;
+    left: 30vw;
+    text-align: center;
+    margin-top: 4vmax;
+    font-size: 5vmin;
+    color: #00e06b;
+}
+
+.tableContainer {
+    
+    width: 80%;
+    margin: 5vmin auto;
+    background: #2a2f36;
+    padding: 1.5vmin;
+    border-radius: 1vmin;
+    box-shadow: 0 0 2vmin rgba(0,0,0,0.4);
+}
+
+.tableContainer>table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+th {
+    padding: 2vh;
+    background: #00e06b;
+    color: #000;
+    font-size: 1.1vmax;
+    border-bottom: 3px solid #1b1e23;
+}
+
+td {
+    padding: 1vmin;
+    border-bottom: 1vmin solid #3c434d;
+    font-size: 1rem;
+}
+
+tr:nth-child(even) {
+    background: #242932;
+}
+
+tr:hover {
+    background: #343b47;
+}
