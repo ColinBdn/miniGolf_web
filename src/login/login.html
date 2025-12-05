@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+    <body>
+        <form action = "<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>" method="post">
+   <div>
+      <label for="username">Username:</label>
+      <input type="text" name="username" id="name">
+   </div>
+   <div>
+      <label for="password">Password:</label>
+      <input type="password" name="password" id="password">
+   </div>
+   <section style="margin-left:2rem;">
+      <button type="submit" name="login">Login</button>
+   </section>
+</form>
+    </body>
+</html>

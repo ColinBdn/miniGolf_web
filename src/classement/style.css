@@ -10,30 +10,31 @@ body {
 header{
     display: flex;
     flex-direction: row;
+    justify-content: space-between;
+
+
+    width: 100%;
+    height: auto;
     padding-bottom: 1vh;
 
 }
 
-
 .menuButton{
-    position: absolute;
-    top: 1vmin;
-    left: 1vmax;
-    transform: translate(-50%, -50%);
+   align-self: center;
 }
 
+
 div>button{
-    position: relative;
-    top: 10vmin;
-    left: 10vmin;
+
+
     text-align: center;
+    font-size: 2vmin;
     width:  10vmin;
     height: 3.4vmin;
     text-transform: uppercase;
     border: none;
     background-color:#1b1e23;;
     color: rgb(160, 150, 132);
-    transition: 1.6s;
 }
 div>button:hover{
 
@@ -47,9 +48,8 @@ div>button:hover{
 }
 
 header>h1{
-    position: relative;
+    justify-self: center;
     top: 1vmin;
-    left: 30vw;
     text-align: center;
     margin-top: 4vmax;
     font-size: 5vmin;
@@ -77,7 +77,7 @@ th {
     background: #00e06b;
     color: #000;
     font-size: 1.1vmax;
-    border-bottom: 3px solid #1b1e23;
+    border-bottom: 1vh solid #1b1e23;
 }
 
 td {
