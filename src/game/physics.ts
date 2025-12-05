@@ -6,15 +6,20 @@ import * as Utils from './utils'
 
 
 const debug = false;
-var gameContainer: Pixi.Container | undefined = undefined;
-var app: Pixi.Application | undefined = undefined;
-var deltaTime: number = 0;
-
+let gameContainer: Pixi.Container | undefined = undefined;
+let app: Pixi.Application | undefined = undefined;
+let deltaTime: number = 0;
+let ratio: number = 1;
 
 export function init(_gameContainer: Pixi.Container, _app: Pixi.Application)
 {
     gameContainer = _gameContainer;
     app = _app;
+}
+
+export function setRatio(_ratio: number)
+{
+    ratio = _ratio;
 }
 
 export function setDeltaTime(_deltaTime: number)
@@ -329,13 +334,13 @@ export class Physics {
     {
         if (Sat.testCircleCircle(this.ball.circle, this.hole.circle))
         {
-            let dir = this.ball.getPosClone().subtract(this.hole.getPosClone());
-            let length = dir.length();
+            const dir = this.ball.getPosClone().subtract(this.hole.getPosClone());
+            const length = dir.length();
             dir.normalize();
 
             if (length>1)
             {
-                let toSubstract = new Vec2(dir.x, dir.y).multiply(8).divide(100);
+                const toSubstract = new Vec2(dir.x, dir.y).multiply(8).divide(100);
                 this.ball.velocity.subtract(toSubstract);
             }
             else
@@ -357,6 +362,7 @@ export class Ball extends CircleObject
 {
     ballSprite: Pixi.Graphics;
     dragLineSprite: Pixi.Graphics;
+    startClickPos: Vec2;
 
     velocity: Vec2;
     radius: number = 10;
@@ -378,6 +384,7 @@ export class Ball extends CircleObject
 
         this.ballSprite = new Pixi.Graphics().circle(0, 0, this.radius).fill('blue');
         this.dragLineSprite = new Pixi.Graphics();
+        this.startClickPos = new Vec2();
         this.velocity = new Vec2();
         this.clicking = false;
         this.initBallSprite();
@@ -415,6 +422,8 @@ export class Ball extends CircleObject
     {
         if (this.velocity.length()>0.05) return;
         this.clicking = true;
+        this.startClickPos.x = e.x;
+        this.startClickPos.y = e.y;
         this.ballSprite.on("globalpointermove", (e) => this.onPointerMove(e));
         gameContainer?.addChild(this.dragLineSprite);
     }
@@ -424,7 +433,7 @@ export class Ball extends CircleObject
         if (!this.clicking) return;
         this.dragLineSprite.clear();
 
-        const dir = new Pixi.Point(e.x - this.getPosX(), e.y - this.getPosY());
+        const dir = new Pixi.Point((e.x - this.startClickPos.x)/ratio, (e.y - this.startClickPos.y)/ratio);
         var magnitude = dir.magnitude();
         magnitude = Math.min(magnitude, this.maxForce);
         const dirNorm = dir.normalize();
@@ -440,7 +449,7 @@ export class Ball extends CircleObject
         this.dragLineSprite.clear();
         gameContainer?.removeChild(this.dragLineSprite);
 
-        const dir = new Vec2(e.x - this.ballSprite.x, e.y - this.ballSprite.y);
+        const dir = new Vec2((e.x - this.startClickPos.x)/ratio, (e.y - this.startClickPos.y)/ratio);
         var magnitude = dir.length();
         magnitude = Math.min(magnitude, this.maxForce);
         const dirNorm = dir.normalize();

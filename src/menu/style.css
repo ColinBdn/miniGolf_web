@@ -2,7 +2,7 @@ body {
     background-image: url("/public/img/mainmenu.jpg");
     background-size: cover;
     background-attachment: fixed;
-
+    background-position: 50% 00%;
     margin: 0;
     display: flex;
     flex-direction: column;
@@ -10,8 +10,8 @@ body {
 
 
 header {
-    width: 100%;
-    height: 30vmin;
+    width: 100vw;
+    height: 30vh;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -20,7 +20,7 @@ header {
 
 
 .title {
-    font-size: 9vmin;
+    font-size: 9vh;
     border: black;
     font-family: Arial, Helvetica, sans-serif;
     text-align: center;
@@ -57,8 +57,8 @@ header {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100vmin;
-    height: 30vmin;
+    width: 100vw;
+    height: 30vh;
     pointer-events: none;
     z-index: -1;
 }
@@ -73,7 +73,7 @@ header {
 
 .c1 {
     height: auto;
-    top: 2%;
+    top: 0vh;
     left: 0vmin;
     animation-delay: -50s;
     animation-duration: 60s;
@@ -81,7 +81,7 @@ header {
 
 .c2 {
     height: auto;
-    top: 25%;
+    top: 2vh;
     left: 0vmin;
     animation-delay: -25s;
     animation-duration: 70s;
@@ -89,7 +89,7 @@ header {
 
 .c3 {
     height: auto;
-    top: 1%;
+    top: 4vh;
     left: 0vmin;
     animation-delay: -50s;
     animation-duration: 90s;
@@ -97,7 +97,7 @@ header {
 
 .c4 {
     height: auto;
-    top: 22%;
+    top: 8vh;
     left: 0vmin;
     animation-delay: -10s;
     animation-duration: 80s;
@@ -105,7 +105,7 @@ header {
 
 .c5 {
     height: auto;
-    top: 12%;
+    top: 10vh;
     left: 0vmin;
     animation-delay: 0s;
     animation-duration: 40s;
@@ -123,14 +123,14 @@ header {
 
 
 
-.container {
+#container {
     display: flex;
-    height: 70vmin;
-    width: 100vmin;
+    height: 70vh;
+    width: 100vw;
 }
 
 
-.sideButtons {
+#sideButtons {
     display: flex;
     flex-direction: column;
     width: 60vmin;
@@ -141,14 +141,14 @@ header {
 
 
 
-.sideButtons div {
+#sideButtons div {
     width: 80%;
     height: 9vmin;
     /* border: 0.4vmin solid #ff0000; */
     transition: 0.3s ease;
 }
 
-.sideButtons button {
+#sideButtons button {
     height: 100%;
     width: 100%;
 
@@ -171,7 +171,7 @@ header {
         font-size 0.3s ease;
 }
 
-.sideButtons div.hover {
+#sideButtons div.hover {
     transform: scaleY(1.2);
     transition:
         transform 0.3s ease,
@@ -180,11 +180,11 @@ header {
         font-size 0.3s ease;
     height: 11vmin;
     margin: 5% 0;
-    padding-right: 10vmin;
+    padding-right: 14vmin;
 }
 
-.sideButtons button.hover {
-    transform: scaleX(1.2) translateX(3vmin);
+#sideButtons button.hover {
+    transform: scaleX(1.2) translateX(6vmin);
     transition:
         transform 0.3s ease;
 }
@@ -194,9 +194,9 @@ header {
 
 
 
-.hiddenMenu>div {
+#hiddenMenu>div {
     position: absolute;
-    width: 20vmin;
+    width: 25vmin;
     border-top-right-radius: 1vmin;
     border-top-left-radius: 1vmin;
     border-bottom-left-radius: 1vmin;
@@ -211,7 +211,7 @@ header {
 
 
 .hiddenMenuTitle {
-    font-size: 4vmin;
+    font-size: 6vmin;
     margin: 2vmin 2vmin 1vmin 2vmin;
     padding-bottom: 2vmin;
     border-bottom: 0.1vmin solid #ffffff;
@@ -219,10 +219,10 @@ header {
 }
 
 .hiddenMenuButton {
-    height: 5vmin;
-    margin: 0.2vmin 0vmin;
+    height: 7vmin;
+    margin: 0.5vmin 0vmin;
     padding: 0vmin 2vmin;
-    font-size: 2vmin;
+    font-size: 2.5vmin;
     width: 100%;
     text-align: left;
     background-color: #2da36d;
@@ -232,9 +232,9 @@ header {
 
 .hiddenMenuButton:hover {
     background: #02ac13;
-    font-size: 1.9vmin;
+    font-size: 2.3vmin;
     transition:
         font-size 0.3s ease;
     outline: 0.1vmin solid rgb(255, 255, 255);
-
+    border-radius: 1vmin;
 }
