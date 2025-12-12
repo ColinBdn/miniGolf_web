@@ -1,10 +1,24 @@
 import { defineConfig } from "vite";
+import { viteStaticCopy } from "vite-plugin-static-copy";
 
 
 // https://vite.dev/config/
 export default defineConfig({
     root: 'src',
-    plugins: [],
+    plugins: [
+        viteStaticCopy({
+            targets: [
+                {
+                    src: 'menu',
+                    dest: ''
+                },
+                {
+                    src: 'login',
+                    dest: ''
+                }
+            ]
+        })
+    ],
     server: {
         port: 8080,
         open: true,
@@ -18,8 +32,7 @@ export default defineConfig({
         emptyOutDir: true,
         rollupOptions: {
             input: {
-                main: 'src/index.html', // the redirect page
-                menu: 'src/menu/index.html',
+                main: 'src/index.html',
                 game: 'src/game/index.html',
             }
         }
