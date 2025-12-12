@@ -1,0 +1,144 @@
+body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    background: #1b1e23;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10vh;
+}
+
+a{
+    color: #fff;
+}
+
+header {
+    display: flex;
+    flex-direction: row;
+    width: 90%;
+    height: 10vw;
+}
+
+#container{
+    display: flex;
+    max-height: 70vh;
+    width: 40vmax;
+    border-radius: 1vh;
+    flex-direction: column;
+    align-content: center;
+    padding: 0% 1%;
+    background-color: #25282f;
+    border: 0.3vmin solid rgb(13, 135, 9);
+    box-shadow: 0.6vh 0.6vh 0px rgb(7, 71, 5);
+}
+
+#creditentialDiv{
+    margin-bottom: 20vh;
+    
+}
+.menuButton {
+    display: flex;
+    align-self: center;
+    justify-content: center;
+    width: 10vw;
+}
+
+#error{
+    display: flex;
+    align-self: center;
+    color: red  ;
+    font-size: 2vh;
+}
+button {
+    text-align: center;
+    font-size: 5vh;
+    padding: 0;
+    text-transform: uppercase;
+    border: none;
+    background-color: #1b1e23;
+    color: rgb(160, 150, 132);
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.2);
+    text-shadow: 1vmin 0vmin 2vmin;
+}
+.inputZone{
+    padding: 1vh;
+    height: 3vh;
+    color: white;
+    border: 0.5vh solid rgb(255, 255, 255);
+    border-radius: 1vh;
+    background-color: #25282f;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    outline: none;
+    transition: all 0.3s;
+    font-size: 2vh;
+}
+
+.inputZone:focus {
+  box-shadow: 1vh 1vh 0px rgb(13, 135, 9);
+}
+
+.formDiv{
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
+    align-content: center;
+    gap: 4vh;
+    
+}
+
+.formTitle{
+    align-self: center;
+    padding-bottom: 7vh;
+    padding-top: 4vh;
+    font-size: 5vh;
+
+}
+
+.submitRow{
+    align-self: center;
+    max-height: 5vh;
+}
+
+.submitRow>input{
+    color: #fff;
+    display: block;
+    width: 33vh;
+    height: fit-content;
+    border: 0.26vh solid rgb(255, 255, 255);
+    border-radius: 1vh;
+    background-color: #25282f;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    transition: 0.3s;
+    font-size: 2vh;
+}
+
+
+.submitRow>input:hover{
+    box-shadow: 0.6vh 0.6vh 0px rgb(13, 135, 9);
+    transform: translate(-0.5vh, -0.5vh);
+}
+
+
+.text{
+    align-self: center;
+    padding-top: 3vh;
+    padding-bottom: 2vh;
+    font-size: 2vh;
+}
+
+.row{
+    width: 80%;
+    font-size: 2vh;
+    text-transform: uppercase;
+    display: flex;
+    flex-direction: column;
+    gap: 1vh;
+    padding: 2  vh;
+}
