@@ -5,7 +5,7 @@ import * as Pixi from 'pixi.js';
 import * as Utils from './utils'
 
 
-const debug = false;
+const debug = true;
 let gameContainer: Pixi.Container | undefined = undefined;
 let app: Pixi.Application | undefined = undefined;
 let deltaTime: number = 0;
