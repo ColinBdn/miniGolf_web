@@ -1,3 +1,9 @@
+<?php
+$db = new SQLite3('../app.db');
+$query = $db->query("SELECT joueur,temps, score, nbCoups FROM leaderboard ORDER BY score DESC");
+$i = 1;
+?>
+    
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -26,31 +32,20 @@
                 <th>Joueur</th>
                 <th>Score Total</th>
                 <th>Temps</th>
-                <th>Hole-in-One</th>
+                <th>Nb de coups</th>
             </tr>
-            <tr>
-                <td>Alfreds Futterkiste</td>
-                <td>Maria Anders</td>
-                <td>Germany</td>
-                <td>Germany</td>
-                <td>Germany</td>
-            </tr>
-            <tr>
-                <td>Alfreds Futterkiste</td>
-                <td>Maria Anders</td>
-                <td>Germany</td>
-                <td>Germany</td>
-                <td>Germany</td>
-            </tr>
-            <tr>
-                <td>Alfreds Futterkiste</td>
-                <td>Maria Anders</td>
-                <td>Germany</td>
-                <td>Germany</td>
-                <td>Germany</td>
-            </tr>
+             <?php while ($row = $query->fetchArray(SQLITE3_ASSOC)) { ?>
+                <tr>
+                <td><?= $i ?></td>
+                <td><?= htmlspecialchars($row['joueur']) ?></td>
+                <td><?= htmlspecialchars($row['temps']) ?></td>
+                <td><?= htmlspecialchars($row['score']) ?></td>
+                <td><?= htmlspecialchars($row['nbCoups']) ?></td>
+                </tr>
+            <?php $i++;} ?>
         </table>
     </div>
 
 </body>
 </html>
+
