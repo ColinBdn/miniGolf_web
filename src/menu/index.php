@@ -49,7 +49,7 @@
                         }
                         else{
                             echo '<button class="hiddenMenuButton" onclick="location.href=\'../login/login.php\';">Se connecter</button>
-                                <button class="hiddenMenuButton">Créer un compte</button>';             
+                                <button class="hiddenMenuButton" onclick="location.href=\'../signin/signin.php\';">Créer un compte</button>';             
                         }
                         ?>
 
