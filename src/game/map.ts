@@ -26,24 +26,31 @@ export default class Map
         const response = await fetch("/maps/" + fileName);
         const mapJson = await response.json();
 
-        const testMap_image = mapJson.layers.find((l:any) => l.name === "image");
-        const testMap_texture = await Pixi.Assets.load("/maps/" + testMap_image?.image as string);
-        map.sprite.texture = testMap_texture
+        const image_name = mapJson.layers.find((l:any) => l.name === "image");
+        const texture = await Pixi.Assets.load("/maps/" + image_name?.image as string);
+        map.sprite.texture = texture
         map.sprite.zIndex = -1;
 
 
-        
+        const originalWidth  = map.sprite.width;
+        const originalHeight = map.sprite.height;
+
+        const targetHeight = 900;
+        const scaleY = targetHeight / originalHeight;
+        const scaleX = scaleY;
+
+        map.sprite.setSize(originalWidth * scaleX, originalHeight * scaleY);        
+
 
         const hole = mapJson.layers.find((l: any) => l.name === "hole")?.objects[0];
-        map.hole.pos.x = hole.x;
-        map.hole.pos.y = hole.y;
-        map.hole.radius = hole.width/2;
+        map.hole.pos.x = hole.x*scaleX;
+        map.hole.pos.y = hole.y*scaleY;
+        map.hole.radius = hole.width/2*scaleX;
         
 
         const start = mapJson.layers.find((l: any) => l.name === "start")?.objects[0];
-        map.start.x = start.x;
-        map.start.y = start.y;
-
+        map.start.x = start.x*scaleX;
+        map.start.y = start.y*scaleY;
 
 
 
@@ -56,12 +63,12 @@ export default class Map
                 const size = obj.polygon.length;
                 for (let i = 0; i < size; i++)
                 {
-                    map.collision_lines[map.collision_lines.length-1].push(new Vec2(obj.polygon[i].x + obj.x, obj.polygon[i].y + obj.y))
+                    map.collision_lines[map.collision_lines.length-1].push(new Vec2(obj.polygon[i].x*scaleX + obj.x*scaleX, obj.polygon[i].y*scaleY + obj.y*scaleY))
                 }
             }
             else if (obj.type == "circle")
             {
-                map.collision_circles.push(new Circle(new Vec2(obj.x, obj.y), obj.width/2))
+                map.collision_circles.push(new Circle(new Vec2(obj.x*scaleX, obj.y*scaleY), obj.width/2*scaleX))
             }
         });
 
@@ -75,7 +82,7 @@ export default class Map
                 const size = obj.polygon.length;
                 for (let i = 0; i < size; i++)
                 {
-                    map.waterPolygons[map.waterPolygons.length-1].push(new Vec2(obj.polygon[i].x + obj.x, obj.polygon[i].y + obj.y));
+                    map.waterPolygons[map.waterPolygons.length-1].push(new Vec2(obj.polygon[i].x*scaleX + obj.x*scaleX, obj.polygon[i].y*scaleY + obj.y*scaleY));
                 }
             }
             else if (obj.type == "bunker")
@@ -84,7 +91,7 @@ export default class Map
                 const size = obj.polygon.length;
                 for (let i = 0; i < size; i++)
                 {
-                    map.bunkerPolygons[map.bunkerPolygons.length-1].push(new Vec2(obj.polygon[i].x + obj.x, obj.polygon[i].y + obj.y));
+                    map.bunkerPolygons[map.bunkerPolygons.length-1].push(new Vec2(obj.polygon[i].x*scaleX + obj.x*scaleX, obj.polygon[i].y*scaleY + obj.y*scaleY));
                 }
             }
         });

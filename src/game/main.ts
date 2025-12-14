@@ -24,7 +24,7 @@ class Game {
     
     static async create(): Promise<Game> {
         const game = new Game;
-        game.maps = [await Map.create("testMap.json")]
+        game.maps = [await Map.create("map3.json")]
 
         game.ball = new Physics.Ball(() => game.onShot())
         game.physics = new Physics.Physics(game.ball, () => game.onWin());

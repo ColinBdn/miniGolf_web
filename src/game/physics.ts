@@ -28,6 +28,35 @@ export function setDeltaTime(_deltaTime: number)
 }
 
 
+
+
+
+
+function pointInPolygon(point: Vec2, polygon: Sat.Polygon)
+{
+    const points = polygon.calcPoints;
+    let inside = false;
+
+    for (let i = 0, j = points.length - 1; i < points.length; j = i++)
+    {
+        const xi = points[i].x+polygon.pos.x;
+        const yi = points[i].y+polygon.pos.y;
+        const xj = points[j].x+polygon.pos.x;
+        const yj = points[j].y+polygon.pos.y;
+
+        const intersect =
+            ((yi > point.y) !== (yj > point.y)) &&
+            (point.x < (xj - xi) * (point.y - yi) / (yj - yi) + xi);
+
+        if (intersect)
+        {
+            inside = !inside;
+        }
+    }
+
+    return inside;
+}
+
 class Object
 {
     private position: Vec2 = new Vec2;
@@ -85,7 +114,7 @@ class PolygonObject extends Object
         this.polygon = new Sat.Polygon(new Sat.Vector(0, 0), Utils.vec2ToSatVector_array(points));
         if (debug)
         {
-            this.debug_graphics.poly(this.polygon.points).stroke({width: 3, color: 'red'});
+            this.debug_graphics.poly(this.polygon.calcPoints).stroke({width: 3, color: 'red'});
             gameContainer?.addChild(this.debug_graphics)
         }
     }
@@ -158,7 +187,7 @@ export class Lake extends Ground
 {
     public updateBall(physics: Physics): void
     {
-        if (Sat.testCirclePolygon(physics.ball.circle, this.polygon))
+        if (pointInPolygon(physics.ball.getPosRef(), this.polygon))
         {
             physics.ball.velocity.set(0, 0);
             physics.ball.setPos(physics.start.x, physics.start.y);
@@ -170,13 +199,9 @@ export class Bunker extends Ground
 {
     public updateBall(physics: Physics): void
     {
-        if (Sat.pointInPolygon(Utils.vec2ToSatVector(physics.ball.getPosRef()), this.polygon))
+        if (pointInPolygon(physics.ball.getPosRef(), this.polygon))
         {
             physics.ball.frictionMultiplier = 3;
-        }
-        else
-        {
-            physics.ball.frictionMultiplier = 1;
         }
     }
 }
@@ -266,6 +291,7 @@ export class Physics {
         this.updateCollision();
         this.updateHole();
         
+        this.ball.frictionMultiplier = 1;
         this.grounds.forEach(element => {
             element.updateBall(this);
         });
@@ -339,7 +365,7 @@ export class Physics {
 
             if (length>1)
             {
-                const toSubstract = new Vec2(dir.x, dir.y).multiply(8).divide(100);
+                const toSubstract = new Vec2(dir.x, dir.y).multiply(0.5);
                 this.ball.velocity.subtract(toSubstract);
             }
             else
@@ -369,7 +395,7 @@ export class Ball extends CircleObject
 
     clicking: boolean;
 
-    friction = 0.04;
+    friction = 0.035;
     frictionMultiplier = 1;
     forceMultiplier = 10;
     maxForce = 175;
