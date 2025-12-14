@@ -43,7 +43,7 @@
                     <?php 
                         if (isset($_SESSION['logged'])){
                             echo '
-                                <button class="hiddenMenuButton">Mon Compte</button>
+                                <button class="hiddenMenuButton"  onclick="location.href=\'../monCompte/monCompte.php\';">Mon Compte</button>
                                 <button class="hiddenMenuButton">Succès</button>                
                                 <button class="hiddenMenuButton" onclick="location.href=\'../login/logout.php\';">Deconnexion</button>';
                         }

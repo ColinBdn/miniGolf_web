@@ -1,6 +1,6 @@
 <?php
 $db = new SQLite3('../app.db');
-$query = $db->query("SELECT joueur,temps, score, nbCoups FROM leaderboard ORDER BY score DESC");
+$query = $db->query("SELECT joueur,temps, score, nbCoups FROM games ORDER BY score DESC");
 $i = 1;
 ?>
     
