@@ -38,8 +38,8 @@ $i = 1;
                 <tr>
                 <td><?= $i ?></td>
                 <td><?= htmlspecialchars($row['joueur']) ?></td>
+                <td><?= htmlspecialchars($row['score']) ?></td>                
                 <td><?= htmlspecialchars($row['temps']) ?></td>
-                <td><?= htmlspecialchars($row['score']) ?></td>
                 <td><?= htmlspecialchars($row['nbCoups']) ?></td>
                 </tr>
             <?php $i++;} ?>

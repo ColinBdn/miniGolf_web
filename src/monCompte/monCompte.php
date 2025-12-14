@@ -1,3 +1,26 @@
+<?php
+session_start();
+
+$db = new SQLite3('../app.db');
+$username = $_SESSION['username'];
+
+$q = $db->prepare("
+    SELECT temps, score, nbCoups, date
+    FROM games
+    WHERE joueur = :joueur
+    ORDER BY score DESC
+    LIMIT 1
+");
+
+$q->bindValue(':joueur', $username, SQLITE3_TEXT);
+
+$result = $q->execute();
+$bestGame = $result->fetchArray(SQLITE3_ASSOC);
+
+$q->close();
+$db->close();
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -21,7 +44,7 @@
 <div class="profileContainer">
 
     <div class="profileCard">
-        <h2>matnap2</h2>
+        <h2><?= htmlspecialchars($username) ?></td></h2>
         <span class="subtitle">Joueur MiniGolf</span>
     </div>
 <div class="accountStats">
@@ -69,12 +92,19 @@
                 <th>Coups</th>
                 <th>Date</th>
             </tr>
-            <tr>
-                <td>72</td>
-                <td>2m41s</td>
-                <td>18</td>
-                <td>12/09/2025</td>
-            </tr>
+
+            <?php if ($bestGame): ?>
+                <tr>
+                    <td><?= htmlspecialchars($bestGame['score']) ?></td>
+                    <td><?= htmlspecialchars($bestGame['temps']) ?></td>
+                    <td><?= htmlspecialchars($bestGame['nbCoups']) ?></td>
+                    <td><?= htmlspecialchars($bestGame['date']) ?></td>
+                </tr>
+            <?php else: ?>
+                <tr>
+                    <td colspan="4">Aucune partie enregistrée</td>
+                </tr>
+            <?php endif; ?>
         </table>
     </div>
 

@@ -123,7 +123,7 @@ header h1 {
 .bestGame h3 {
     margin: 0 0 2vw 0;
     font-size: 2vw;
-    color: #00e06b;
+    color: #f1d900;
 }
 
 .bestGame table {
@@ -133,7 +133,7 @@ header h1 {
 }
 
 .bestGame th {
-    background: #00e06b;
+    background: #f1d900;
     color: #000;
     padding: 1.5vw;
     font-size: 1.2vw;
