@@ -144,10 +144,6 @@ header h1 {
     font-size: 1vw;
 }
 
-.bestGame tr:nth-child(even) {
-    background: #20242d;
-}
-
 .accountStats {
     display: flex;
     justify-content: center;

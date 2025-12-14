@@ -1,4 +1,13 @@
 <?php
+
+
+function formatTime($seconds) {
+    $minutes = floor($seconds / 60);
+    $seconds = $seconds % 60;
+    return sprintf("%dm%02ds", $minutes, $seconds);
+}
+
+
 session_start();
 
 $db = new SQLite3('../app.db');
@@ -18,6 +27,22 @@ $result = $q->execute();
 $bestGame = $result->fetchArray(SQLITE3_ASSOC);
 
 $q->close();
+
+$q1 = $db->prepare("
+    SELECT
+        COUNT(*)              AS nb_parties,
+        AVG(score)            AS score_moyen,
+        AVG(temps)            AS temps_moyen
+    FROM games
+    WHERE joueur = :joueur
+");
+
+$q1->bindValue(':joueur', $username, SQLITE3_TEXT);
+
+$result = $q1->execute();
+$stats = $result->fetchArray(SQLITE3_ASSOC);
+
+$q1->close();
 $db->close();
 ?>
 
@@ -62,22 +87,17 @@ $db->close();
 
     <div class="statsContainer">
         <div class="statBox">
-            <span class="statValue">42</span>
+            <span class="statValue"><?= (int) $stats['nb_parties'] ?></span>
             <span class="statLabel">Parties jouées</span>
         </div>
 
         <div class="statBox">
-            <span class="statValue">28</span>
-            <span class="statLabel">Victoires</span>
-        </div>
-
-        <div class="statBox">
-            <span class="statValue">96</span>
+            <span class="statValue"><?= number_format($stats['score_moyen'], 1) ?></span>
             <span class="statLabel">Score moyen</span>
         </div>
 
         <div class="statBox">
-            <span class="statValue">3m12s</span>
+            <span class="statValue"><?= formatTime((int)$stats['temps_moyen']) ?></span>
             <span class="statLabel">Temps moyen</span>
         </div>
     </div>
