@@ -203,14 +203,14 @@ export class Physics {
     start!: Vec2;
     debug_start: Pixi.Graphics = new Pixi.Graphics();
 
-
-
     debug_ballNormalLine: Pixi.Graphics = new Pixi.Graphics();
     debug_ballVelocityLine: Pixi.Graphics = new Pixi.Graphics();
 
 
+    onWinCallback: () => void;
 
-    public constructor(ball: Ball)
+
+    public constructor(ball: Ball, onWinCallback: () => void)
     {
         if (gameContainer == undefined)
         {
@@ -224,10 +224,9 @@ export class Physics {
             gameContainer?.addChild(this.debug_ballNormalLine);
             gameContainer?.addChild(this.debug_ballVelocityLine);
         }
+
+        this.onWinCallback = onWinCallback;
     }
-
-
-
 
 
     public setStart(start: Vec2)
@@ -346,7 +345,8 @@ export class Physics {
             else
             {
                 this.ball.velocity.set(0, 0);
-                this.ball.setPos(this.start.x, this.start.y);
+                // this.ball.setPos(this.start.x, this.start.y);
+                this.onWinCallback();
             }
         }
 

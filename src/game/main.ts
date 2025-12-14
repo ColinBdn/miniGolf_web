@@ -5,26 +5,112 @@ import { Circle } from './utils'
 import * as Physics from './physics';
 
 
+
+
 class Game {
     maps!: Map[];
     physics!: Physics.Physics;
     ball!: Physics.Ball;
-    score = 0;
+
+    currentLevel = 0;
+    scores!: any[];
+    startTime = 0;
+
+    scoreText!: Pixi.Text;
+    scoreBox!: Pixi.Graphics;
+    scoreBoxFirstRender!: boolean;
+    scoreFirstScreenWidth = 0;
+    scoreFirstScreenHeight = 0;
     
     static async create(): Promise<Game> {
         const game = new Game;
         game.maps = [await Map.create("testMap.json")]
 
         game.ball = new Physics.Ball(() => game.onShot())
-        game.physics = new Physics.Physics(game.ball);
-        game.loadMap(0);
+        game.physics = new Physics.Physics(game.ball, () => game.onWin());
+        game.scoreText = new Pixi.Text();
+        game.scoreBox = new Pixi.Graphics({label: "textBox"});
+        game.scores = [];
+        game.scoreBoxFirstRender = true;
+
+        gameContainer.addChild(game.scoreBox);
+        gameContainer.addChild(game.scoreText);
+        
+        
+        game.initScoreText();
+        game.loadLevel(game.currentLevel)
         return game;
+    }
+
+    private loadLevel(num: number)
+    {
+        this.loadMap(num);
+        this.scores.push([num+1, 0, 0, 100])
+        this.startTime = 0
+        this.updateScore();
     }
 
     private onShot()
     {
-        this.score+=1;
-        console.log("score:", this.score);
+        this.scores[this.currentLevel][1] += 1;
+        this.updateScore();
+    }
+
+    private onWin()
+    {
+        this.currentLevel +=1
+        this.loadLevel(0)
+    }
+
+    private updateScore()
+    {
+        let text = "";
+        let i = 0
+        this.scores.forEach(score => {
+            if (this.scoreBoxFirstRender) console.log(score[1])
+            text += "level " + score[0] + "\n";
+            text += "   - nbShot: " + score[1] + "\n";
+            text += "   - time: " + score[2].toFixed(2) + "\n";
+            text += "   - score: " + score[3].toFixed(2);
+            i++
+            if (i<this.scores.length) text += "\n\n"
+        });
+
+
+        this.scoreText.text = text;
+
+        const textWidth = this.scoreText.width;
+        const textHeight = this.scoreText.height;
+        const boxWidth = textWidth+30;
+        const boxHeight = textHeight+30;
+
+        this.scoreBox.clear();
+        const ajustX = (this.scoreFirstScreenWidth-boxWidth) / 2;
+        const ajustY = (this.scoreFirstScreenHeight-boxHeight) / 2;
+
+        this.scoreBox.roundRect(ajustX-600, ajustY, boxWidth, boxHeight, 16).fill("#202020CC");
+        
+        this.scoreText.position.x = ajustX-600+(boxWidth-textWidth)/2;
+        this.scoreText.position.y = ajustY+(boxHeight-textHeight)/2;
+
+        this.scoreBoxFirstRender = false;
+    }
+
+    public initScoreText()
+    {
+        this.scoreText.text = ""
+        this.scoreText.style = {
+                fill: '#ffffff',
+                fontSize: 24,
+                fontFamily: 'roboto',
+                lineHeight: 35
+            };
+
+        this.scoreText.anchor = 0.0;
+        this.scoreText.resolution = 2;
+
+        this.scoreFirstScreenWidth = app.screen.width;
+        this.scoreFirstScreenHeight = app.screen.height;
     }
 
     private loadMap(id: number)
@@ -77,7 +163,13 @@ class Game {
 
     public update()
     {
+        if (this.startTime == 0) this.startTime = performance.now();
         this.physics.update();
+
+        const level = this.currentLevel
+        this.scores[level][2] = Math.round((performance.now() - this.startTime)/10)/100
+        this.scores[level][3] = Math.round((50/(this.scores[level][1] + this.scores[level][2]/15))*100)/100
+        this.updateScore();
     }
 }
 
@@ -89,12 +181,13 @@ class Game {
 
 var app: Pixi.Application;
 var gameContainer: Pixi.Container;
+var ratio = 0;
 
 function handleResize(first: boolean = false)
 {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    var ratio = Math.min(vh/900, vw/600)
+    ratio = Math.min(vh/900, vw/600)
     gameContainer.scale.x = ratio;
     gameContainer.scale.y = ratio;
     gameContainer.x = window.innerWidth/2;
@@ -113,6 +206,13 @@ async function startApp()
     globalThis.__PIXI_APP__ = app;
     await app.init({background: "rgb(0, 212, 71)", resizeTo: window });
 
+    await Pixi.Assets.load({
+        src: 'Roboto-Regular.ttf',
+        data: {
+            family: 'roboto',
+        }
+    });
+
     document.body.appendChild(app.canvas);
     gameContainer = new Pixi.Container();
     gameContainer.enableRenderGroup()
@@ -123,6 +223,7 @@ async function startApp()
     window.addEventListener('resize', function()
     {
         handleResize();
+        // game.updateScore(); 
     }, true);
 
     var deltaTime = 0;
