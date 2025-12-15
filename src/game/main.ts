@@ -7,7 +7,7 @@ import * as Physics from './physics';
 
 
 
-function redirectWithPost(url: string, data: Record<string, string | number>)
+function redirectWithPost(url: string, data: Record<string, unknown>)
 {
     const form = document.createElement("form");
     form.method = "POST";
@@ -18,7 +18,7 @@ function redirectWithPost(url: string, data: Record<string, string | number>)
         const input = document.createElement("input");
         input.type = "hidden";
         input.name = key;
-        input.value = String(value);
+        input.value = JSON.stringify(value);
         form.appendChild(input);
     });
 
@@ -44,7 +44,8 @@ class Game {
     
     static async create(): Promise<Game> {
         const game = new Game;
-        game.maps = [await Map.create("map1.json"), await Map.create("map2.json"), await Map.create("map3.json"), await Map.create("map4.json")]
+        // game.maps = [await Map.create("map1.json"), await Map.create("map2.json"), await Map.create("map3.json"), await Map.create("map4.json")]
+        game.maps = [await Map.create("map1.json")]
 
         game.ball = new Physics.Ball(() => game.onShot())
         game.physics = new Physics.Physics(game.ball, () => game.onWin());
@@ -62,6 +63,19 @@ class Game {
         return game;
     }
 
+
+    public update()
+    {
+        if (this.startTime == 0) this.startTime = performance.now();
+        this.physics.update();
+
+        const level = this.currentLevel
+        this.scores[level]["time"] = Math.round((performance.now() - this.startTime)/10)/100
+        this.scores[level]["score"] = Math.round((50/(this.scores[level]["nbShot"] + this.scores[level]["time"]/15))*100)/100
+        this.updateScore();
+    }
+
+
     private loadLevel(num: number)
     {
         gameContainer?.removeChildren()
@@ -70,14 +84,14 @@ class Game {
         this.ball = new Physics.Ball(() => this.onShot())
         this.physics = new Physics.Physics(this.ball, () => this.onWin());
         this.loadMap(num);
-        this.scores.push([num+1, 0, 0, 100])
+        this.scores.push({"level":num+1, "nbShot":0, "time":0, "score":100})
         this.startTime = 0
         this.updateScore();
     }
 
     private onShot()
     {
-        this.scores[this.currentLevel][1] += 1;
+        this.scores[this.currentLevel]["nbShot"] += 1;
         this.updateScore();
     }
 
@@ -96,10 +110,17 @@ class Game {
 
     private handleGameFinished()
     {
+        const total = {"time":0, "nbShot":0, "score":0}
+        
+        this.scores.forEach(score => {
+            total["time"] += score["time"];
+            total["nbShot"] += score["nbShot"];
+            total["score"] += score["score"];
+        });
+
         redirectWithPost("/game/recap.php", {
-            score: 1200,
-            duration: 95,
-            levelReached: 7
+            rounds: this.scores,
+            total: total
         });
     }
 
@@ -109,10 +130,10 @@ class Game {
         let i = 0
         this.scores.forEach(score => {
             if (this.scoreBoxFirstRender) console.log(score[1])
-            text += "level " + score[0] + "\n";
-            text += "   - nbShot: " + score[1] + "\n";
-            text += "   - time: " + score[2].toFixed(2) + "\n";
-            text += "   - score: " + score[3].toFixed(2);
+            text += "level " + score["level"] + "\n";
+            text += "   - nbShot: " + score["nbShot"] + "\n";
+            text += "   - time: " + score["time"].toFixed(2) + "\n";
+            text += "   - score: " + score["score"].toFixed(2);
             i++
             if (i<this.scores.length) text += "\n\n"
         });
@@ -202,16 +223,7 @@ class Game {
         });
     }
 
-    public update()
-    {
-        if (this.startTime == 0) this.startTime = performance.now();
-        this.physics.update();
 
-        const level = this.currentLevel
-        this.scores[level][2] = Math.round((performance.now() - this.startTime)/10)/100
-        this.scores[level][3] = Math.round((50/(this.scores[level][1] + this.scores[level][2]/15))*100)/100
-        this.updateScore();
-    }
 }
 
 
