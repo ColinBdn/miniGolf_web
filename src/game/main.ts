@@ -7,6 +7,26 @@ import * as Physics from './physics';
 
 
 
+function redirectWithPost(url: string, data: Record<string, string | number>)
+{
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = url;
+
+    Object.entries(data).forEach(([key, value]) =>
+    {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = key;
+        input.value = String(value);
+        form.appendChild(input);
+    });
+
+    document.body.appendChild(form);
+    form.submit();
+}
+
+
 class Game {
     maps!: Map[];
     physics!: Physics.Physics;
@@ -24,7 +44,7 @@ class Game {
     
     static async create(): Promise<Game> {
         const game = new Game;
-        game.maps = [await Map.create("map3.json")]
+        game.maps = [await Map.create("map1.json"), await Map.create("map2.json"), await Map.create("map3.json"), await Map.create("map4.json")]
 
         game.ball = new Physics.Ball(() => game.onShot())
         game.physics = new Physics.Physics(game.ball, () => game.onWin());
@@ -44,6 +64,11 @@ class Game {
 
     private loadLevel(num: number)
     {
+        gameContainer?.removeChildren()
+        gameContainer.addChild(this.scoreBox);
+        gameContainer.addChild(this.scoreText);
+        this.ball = new Physics.Ball(() => this.onShot())
+        this.physics = new Physics.Physics(this.ball, () => this.onWin());
         this.loadMap(num);
         this.scores.push([num+1, 0, 0, 100])
         this.startTime = 0
@@ -59,7 +84,23 @@ class Game {
     private onWin()
     {
         this.currentLevel +=1
-        this.loadLevel(0)
+        if (this.currentLevel == this.maps.length)
+        {
+            this.handleGameFinished();
+        }
+        else
+        {
+            this.loadLevel(this.currentLevel)
+        }
+    }
+
+    private handleGameFinished()
+    {
+        redirectWithPost("/game/recap.php", {
+            score: 1200,
+            duration: 95,
+            levelReached: 7
+        });
     }
 
     private updateScore()
@@ -207,7 +248,7 @@ async function startApp()
     await app.init({background: "rgb(0, 212, 71)", resizeTo: window });
 
     await Pixi.Assets.load({
-        src: 'Roboto-Regular.ttf',
+        src: '/fonts/Roboto-Regular.ttf',
         data: {
             family: 'roboto',
         }

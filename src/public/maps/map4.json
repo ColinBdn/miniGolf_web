@@ -265,15 +265,15 @@
          "objects":[
                 {
                  "ellipse":true,
-                 "height":20,
+                 "height":30,
                  "id":32,
                  "name":"",
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":20,
-                 "x":612.818181818182,
-                 "y":76.0909090909091
+                 "width":30,
+                 "x":607.630681818182,
+                 "y":71.4034090909091
                 }],
          "opacity":1,
          "type":"objectgroup",

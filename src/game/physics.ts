@@ -5,7 +5,7 @@ import * as Pixi from 'pixi.js';
 import * as Utils from './utils'
 
 
-const debug = true;
+const debug = false;
 let gameContainer: Pixi.Container | undefined = undefined;
 let app: Pixi.Application | undefined = undefined;
 let deltaTime: number = 0;
@@ -252,6 +252,7 @@ export class Physics {
 
         this.onWinCallback = onWinCallback;
     }
+
 
 
     public setStart(start: Vec2)

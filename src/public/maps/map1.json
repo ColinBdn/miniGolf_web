@@ -5,7 +5,7 @@
         {
          "id":3,
          "image":"map1.png",
-         "imageheight":894,
+         "imageheight":900,
          "imagewidth":600,
          "name":"image",
          "opacity":1,
@@ -193,15 +193,15 @@
          "objects":[
                 {
                  "ellipse":true,
-                 "height":20,
+                 "height":28,
                  "id":15,
                  "name":"",
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":20,
-                 "x":98.5,
-                 "y":110.44
+                 "width":28,
+                 "x":94.75,
+                 "y":107.2525
                 }],
          "opacity":1,
          "type":"objectgroup",
