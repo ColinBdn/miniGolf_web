@@ -2,6 +2,12 @@
 $db = new SQLite3('../app.db');
 $query = $db->query("SELECT joueur,temps, score, nbCoups FROM games ORDER BY score DESC");
 $i = 1;
+
+function formatTime($seconds) {
+    $minutes = floor($seconds / 60);
+    $seconds = $seconds % 60;
+    return sprintf("%dm%02ds", $minutes, $seconds);
+}
 ?>
     
 <!DOCTYPE html>
@@ -33,14 +39,16 @@ $i = 1;
                 <th>Score Total</th>
                 <th>Temps</th>
                 <th>Nb de coups</th>
+                <th>Replay</th>
             </tr>
              <?php while ($row = $query->fetchArray(SQLITE3_ASSOC)) { ?>
                 <tr>
                 <td><?= $i ?></td>
                 <td><?= htmlspecialchars($row['joueur']) ?></td>
                 <td><?= htmlspecialchars($row['score']) ?></td>                
-                <td><?= htmlspecialchars($row['temps']) ?></td>
+                <td><?= formatTime((int)$row['temps'])?></td>
                 <td><?= htmlspecialchars($row['nbCoups']) ?></td>
+                <td><button class="replayButton"></button></td>
                 </tr>
             <?php $i++;} ?>
         </table>

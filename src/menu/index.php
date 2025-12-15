@@ -25,14 +25,7 @@
                 </div>
                 <div onmouseenter="buttonEnter(this, '')" onmouseleave="buttonLeave(this, '')">
                     <button id="leaderboardButton" onclick="location.href='../classement/classement.php'">Classments</button>
-                </div>
-                <div onmouseenter="buttonEnter(this, 'TestMenu')" onmouseleave="buttonLeave(this, 'TestMenu')">
-                    <button id="replaysButton">Replays</button>
-                </div>
-                <div onmouseenter="buttonEnter(this, '')" onmouseleave="buttonLeave(this, '')">
-                    <button id="settingsButton">Paramètres</button>
-                </div>
-                
+                </div>       
                 <div onmouseenter="buttonEnter(this, 'profileMenu')" onmouseleave="buttonLeave(this, 'profileMenu')">
                     <button id="profileButton">Profile</button>
                 </div>
@@ -53,13 +46,6 @@
                         }
                         ?>
 
-                </div>
-
-                <div id="TestMenu" onmouseenter="hiddenEnter(this, 'replaysButton')" onmouseleave="hiddenLeave(this, 'replaysButton')">
-                    <div class="hiddenMenuTitle">Test</div>
-                    <button class="hiddenMenuButton">Test1</button>
-                    <button class="hiddenMenuButton">Test2</button>                
-                    <button class="hiddenMenuButton">Test3</button>
                 </div>
             </div>
         </div>

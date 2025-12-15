@@ -75,12 +75,35 @@ th {
 td {
     padding: 1vw;
     font-size: 1vw;
+    
+}
+
+td > .replayButton {
+  width: 3vh;
+  height: 3vh;
+    
+  border: none;
+  background-image: url("../public/img/replayicon.png");
+  background-color: #1b1e23;
+  background-size: contain;   
+  background-repeat: no-repeat;
+  background-position: center;
+
+  cursor: pointer;
 }
 
 tr:nth-child(even) {
     background: #20242d;
 }
 
+tr:nth-child(even) .replayButton {
+    background-color: #20242d;
+}
+
 tr:hover {
     background: #343b47;
+}
+
+tr:hover .replayButton{
+    background-color: #343b47;
 }
