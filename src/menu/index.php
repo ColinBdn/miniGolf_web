@@ -8,11 +8,11 @@
     <body>
         <header>
             <div class="cloudLayer">
-                <img src="/public/img/cloud1.png" class="cloud c1">
-                <img src="/public/img/cloud2.png" class="cloud c2">
-                <img src="/public/img/cloud3.png" class="cloud c3">
-                <img src="/public/img/cloud4.png" class="cloud c4">
-                <img src="/public/img/cloud4.png" class="cloud c5">
+                <img src="/img/cloud1.png" class="cloud c1">
+                <img src="/img/cloud2.png" class="cloud c2">
+                <img src="/img/cloud3.png" class="cloud c3">
+                <img src="/img/cloud4.png" class="cloud c4">
+                <img src="/img/cloud4.png" class="cloud c5">
             </div>
             <div class="title">MEIN<br>E-GOLF</div>
             <div class="profile"></div>

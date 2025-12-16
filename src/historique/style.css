@@ -77,6 +77,6 @@ tbody tr:hover {
     width: 3vh;
     height: 3vh;
     border: none;
-    background: url("../public/img/replayicon.png") center/contain no-repeat;
+    background: url("../img/replayicon.png") center/contain no-repeat;
     cursor: pointer;
 }

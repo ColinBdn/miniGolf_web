@@ -10,7 +10,7 @@ body {
             rgba(27, 30, 35, 0.85),
             rgba(27, 30, 35, 0.85)
         ),
-        url("/public/img/moncompte.png");
+        url("/img/moncompte.png");
 
     background-size: cover;
     background-position: center;

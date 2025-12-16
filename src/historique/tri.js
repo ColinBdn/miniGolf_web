@@ -11,12 +11,10 @@ document.querySelectorAll('#historyTable thead th[data-col]').forEach(th => {
             let A = a.children[col].innerText.trim();
             let B = b.children[col].innerText.trim();
 
-            // nombre
             if (!isNaN(A) && !isNaN(B)) {
                 return asc ? A - B : B - A;
             }
 
-            // date FR
             if (A.includes('/') && A.includes(':')) {
                 const toDate = s => {
                     const [d, t] = s.split(' à ');
