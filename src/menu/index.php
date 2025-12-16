@@ -21,7 +21,7 @@
         <div id="container">
             <div id="sideButtons">
                 <div onmouseenter="buttonEnter(this, '')" onmouseleave="buttonLeave(this, '')">
-                    <button id="playButton" onclick="location.href='../game/';">Jouer</button>
+                    <button id="playButton" onclick="location.href='gameRedirect.php';">Jouer</button>
                 </div>
                 <div onmouseenter="buttonEnter(this, '')" onmouseleave="buttonLeave(this, '')">
                     <button id="leaderboardButton" onclick="location.href='../classement/classement.php'">Classments</button>
