@@ -5,7 +5,7 @@ import * as Pixi from 'pixi.js';
 import * as Utils from './utils'
 
 
-const debug = true;
+const debug = false;
 let gameContainer: Pixi.Container | undefined = undefined;
 let app: Pixi.Application | undefined = undefined;
 let deltaTime: number = 0;
@@ -27,6 +27,35 @@ export function setDeltaTime(_deltaTime: number)
     deltaTime = _deltaTime;
 }
 
+
+
+
+
+
+function pointInPolygon(point: Vec2, polygon: Sat.Polygon)
+{
+    const points = polygon.calcPoints;
+    let inside = false;
+
+    for (let i = 0, j = points.length - 1; i < points.length; j = i++)
+    {
+        const xi = points[i].x+polygon.pos.x;
+        const yi = points[i].y+polygon.pos.y;
+        const xj = points[j].x+polygon.pos.x;
+        const yj = points[j].y+polygon.pos.y;
+
+        const intersect =
+            ((yi > point.y) !== (yj > point.y)) &&
+            (point.x < (xj - xi) * (point.y - yi) / (yj - yi) + xi);
+
+        if (intersect)
+        {
+            inside = !inside;
+        }
+    }
+
+    return inside;
+}
 
 class Object
 {
@@ -85,7 +114,7 @@ class PolygonObject extends Object
         this.polygon = new Sat.Polygon(new Sat.Vector(0, 0), Utils.vec2ToSatVector_array(points));
         if (debug)
         {
-            this.debug_graphics.poly(this.polygon.points).stroke({width: 3, color: 'red'});
+            this.debug_graphics.poly(this.polygon.calcPoints).stroke({width: 3, color: 'red'});
             gameContainer?.addChild(this.debug_graphics)
         }
     }
@@ -158,7 +187,7 @@ export class Lake extends Ground
 {
     public updateBall(physics: Physics): void
     {
-        if (Sat.testCirclePolygon(physics.ball.circle, this.polygon))
+        if (pointInPolygon(physics.ball.getPosRef(), this.polygon))
         {
             physics.ball.velocity.set(0, 0);
             physics.ball.setPos(physics.start.x, physics.start.y);
@@ -170,13 +199,9 @@ export class Bunker extends Ground
 {
     public updateBall(physics: Physics): void
     {
-        if (Sat.pointInPolygon(Utils.vec2ToSatVector(physics.ball.getPosRef()), this.polygon))
+        if (pointInPolygon(physics.ball.getPosRef(), this.polygon))
         {
             physics.ball.frictionMultiplier = 3;
-        }
-        else
-        {
-            physics.ball.frictionMultiplier = 1;
         }
     }
 }
@@ -203,14 +228,14 @@ export class Physics {
     start!: Vec2;
     debug_start: Pixi.Graphics = new Pixi.Graphics();
 
-
-
     debug_ballNormalLine: Pixi.Graphics = new Pixi.Graphics();
     debug_ballVelocityLine: Pixi.Graphics = new Pixi.Graphics();
 
 
+    onWinCallback: () => void;
 
-    public constructor(ball: Ball)
+
+    public constructor(ball: Ball, onWinCallback: () => void)
     {
         if (gameContainer == undefined)
         {
@@ -224,9 +249,9 @@ export class Physics {
             gameContainer?.addChild(this.debug_ballNormalLine);
             gameContainer?.addChild(this.debug_ballVelocityLine);
         }
+
+        this.onWinCallback = onWinCallback;
     }
-
-
 
 
 
@@ -267,6 +292,7 @@ export class Physics {
         this.updateCollision();
         this.updateHole();
         
+        this.ball.frictionMultiplier = 1;
         this.grounds.forEach(element => {
             element.updateBall(this);
         });
@@ -340,13 +366,13 @@ export class Physics {
 
             if (length>1)
             {
-                const toSubstract = new Vec2(dir.x, dir.y).multiply(8).divide(100);
+                const toSubstract = new Vec2(dir.x, dir.y).multiply(50);
                 this.ball.velocity.subtract(toSubstract);
             }
             else
             {
                 this.ball.velocity.set(0, 0);
-                this.ball.setPos(this.start.x, this.start.y);
+                this.onWinCallback();
             }
         }
 
@@ -369,14 +395,16 @@ export class Ball extends CircleObject
 
     clicking: boolean;
 
-    friction = 0.04;
+    friction = 2;
     frictionMultiplier = 1;
-    forceMultiplier = 10;
+    forceMultiplier = 550;
     maxForce = 175;
 
-    onShotCallback: () => void;
+    inputEnabled = true;
 
-    public constructor(onShotCallback: () => void)
+    onShotCallback: (vx: number, vy: number) => void;
+
+    public constructor(onShotCallback: (vx: number, vy: number) => void)
     {
         super(new Vec2(0, 0), 0);
         this.onShotCallback = onShotCallback;
@@ -392,7 +420,7 @@ export class Ball extends CircleObject
 
     public update()
     {
-        this.getPosRef().add(this.velocity.multiply(deltaTime, true))
+        this.getPosRef().add(this.velocity.clone().multiply(deltaTime))
         this.updatePos();
 
         this.ballSprite.position.set(this.getPosX(), this.getPosY());
@@ -400,6 +428,12 @@ export class Ball extends CircleObject
         this.velocity.y -= this.friction*this.frictionMultiplier * this.velocity.y * deltaTime;
     }
 
+    public shootWithVelocity(velocity: Vec2)
+    {
+        this.velocity.x = velocity.x;
+        this.velocity.y = velocity.y;
+        this.onShotCallback(velocity.x, velocity.y);
+    }
 
     private initBallSprite()
     {
@@ -420,7 +454,8 @@ export class Ball extends CircleObject
 
     private onStartClicking(e: Pixi.FederatedPointerEvent)
     {
-        if (this.velocity.length()>0.05) return;
+        if (!this.inputEnabled) return;
+        if (this.velocity.length()>2) return;
         this.clicking = true;
         this.startClickPos.x = e.x;
         this.startClickPos.y = e.y;
@@ -456,8 +491,12 @@ export class Ball extends CircleObject
 
         console.log("shooting with force:", magnitude)
 
-        this.velocity.x = -dirNorm.x / 100.0 * this.forceMultiplier * magnitude;
-        this.velocity.y = -dirNorm.y / 100.0 * this.forceMultiplier * magnitude;
-        this.onShotCallback();
+        const vx = -dirNorm.x / 100.0 * this.forceMultiplier * magnitude;
+        const vy = -dirNorm.y / 100.0 * this.forceMultiplier * magnitude;
+
+        this.velocity.x = vx;
+        this.velocity.y = vy;
+
+        this.onShotCallback(vx, vy);
     }
 }

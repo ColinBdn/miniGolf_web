@@ -83,7 +83,7 @@ td > .replayButton {
   height: 3vh;
     
   border: none;
-  background-image: url("../public/img/replayicon.png");
+  background-image: url("/img/replayicon.png");
   background-color: #1b1e23;
   background-size: contain;   
   background-repeat: no-repeat;
