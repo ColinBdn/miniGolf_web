@@ -3,6 +3,7 @@ import 'pixi.js/math-extras';
 import Map from './map'
 import { Circle } from './utils'
 import * as Physics from './physics';
+import Vec2 from 'vec2';
 
 
 
@@ -41,13 +42,26 @@ class Game {
     scoreBoxFirstRender!: boolean;
     scoreFirstScreenWidth = 0;
     scoreFirstScreenHeight = 0;
+
+    isReplay!: boolean;
+    replayData!: any;
+    replayIndex = 0;
+    recordedReplay!: any[];
+    levelReplayStartTime = 0;
+    replayUsername!: any;
     
-    static async create(): Promise<Game> {
+    static async create(isReplay = false, replayData: any = null, replayUsername: any = null): Promise<Game> {
         const game = new Game;
+
+        game.isReplay = isReplay;
+        game.replayData = replayData;
+        game.recordedReplay = [];
+        game.replayUsername = replayUsername;
+
         // game.maps = [await Map.create("map1.json"), await Map.create("map2.json"), await Map.create("map3.json"), await Map.create("map4.json")]
         game.maps = [await Map.create("map1.json")]
 
-        game.ball = new Physics.Ball(() => game.onShot())
+        game.ball = new Physics.Ball((vx: number, vy: number) => game.onShot(vx, vy))
         game.physics = new Physics.Physics(game.ball, () => game.onWin());
         game.scoreText = new Pixi.Text();
         game.scoreBox = new Pixi.Graphics({label: "textBox"});
@@ -66,8 +80,23 @@ class Game {
 
     public update()
     {
+        if (this.isReplay && this.replayIndex < this.replayData.shots.length)
+        {
+            const shot = this.replayData.shots[this.replayIndex];
+            if (shot.level === this.currentLevel)
+            {
+                const elapsed = (performance.now() - this.levelReplayStartTime) / 1000;
+                const ballStopped = this.ball.velocity.length() < 0.05;
+                if (elapsed >= shot.t && ballStopped)
+                {
+                    this.ball.shootWithVelocity( new Vec2(shot.force.x, shot.force.y) );
+                    this.replayIndex++;
+                }
+            }
+        }
+
+        if (this.startTime == 0) this.levelReplayStartTime = performance.now();
         if (this.startTime == 0) this.startTime = performance.now();
-        this.physics.update();
 
         const level = this.currentLevel
         this.scores[level]["time"] = Math.round((performance.now() - this.startTime)/10)/100
@@ -81,16 +110,27 @@ class Game {
         gameContainer?.removeChildren()
         gameContainer.addChild(this.scoreBox);
         gameContainer.addChild(this.scoreText);
-        this.ball = new Physics.Ball(() => this.onShot())
+        this.ball = new Physics.Ball((vx: number, vy: number) => this.onShot(vx, vy))
+        if (this.isReplay) this.ball.inputEnabled = false;
         this.physics = new Physics.Physics(this.ball, () => this.onWin());
         this.loadMap(num);
-        this.scores.push({"level":num+1, "nbShot":0, "time":0, "score":100})
-        this.startTime = 0
+        this.scores.push({"level":num+1, "nbShot":0, "time":0, "score":100});
+        this.startTime = 0;
+        this.levelReplayStartTime = 0;
         this.updateScore();
     }
 
-    private onShot()
+    private onShot(vx: number, vy: number)
     {
+        if (!this.isReplay)
+        {
+            this.recordedReplay.push({
+                level: this.currentLevel,
+                t: (performance.now() - this.startTime) / 1000,
+                force: { x: vx, y: vy }
+            });
+        }
+
         this.scores[this.currentLevel]["nbShot"] += 1;
         this.updateScore();
     }
@@ -118,9 +158,16 @@ class Game {
             total["score"] += score["score"];
         });
 
-        redirectWithPost("/game/recap.php", {
+        const url = "/game/recap.php";
+        redirectWithPost(url, {
             rounds: this.scores,
-            total: total
+            total: total,
+            replay: {
+                version: 1,
+                shots: this.recordedReplay
+            },
+            isReplay: this.isReplay ? 1 : 0,
+            replayUsername: this.replayUsername
         });
     }
 
@@ -279,13 +326,32 @@ async function startApp()
         // game.updateScore(); 
     }, true);
 
-    var deltaTime = 0;
-    const game = await Game.create();
+
+
+    function getQueryParam(name: string): string | null
+    {
+        return new URLSearchParams(window.location.search).get(name);
+    }
+
+    const isReplay = getQueryParam("replay") === "1";
+    const replayUsername = getQueryParam("replayUsername");
+    const replayDataParam = getQueryParam("data");
+    const replayData = replayDataParam ? JSON.parse(decodeURIComponent(replayDataParam)) : null;
+
+    const game = await Game.create(isReplay, replayData, replayUsername);
+
+    const FIXED_DT = 1 / 120;
+    let accumulator = 0;
 
     app.ticker.add((ticker) => {
-        deltaTime = ticker.deltaTime;
-        Physics.setDeltaTime(deltaTime)
         game.update();
+        accumulator += ticker.elapsedMS / 1000;
+        while (accumulator >= FIXED_DT)
+        {
+            Physics.setDeltaTime(FIXED_DT);
+            game.physics.update();
+            accumulator -= FIXED_DT;
+        }
     });
 }
 

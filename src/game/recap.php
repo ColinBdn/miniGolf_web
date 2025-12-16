@@ -20,25 +20,42 @@ if (json_last_error() !== JSON_ERROR_NONE)
     die('Invalid total payload');
 }
 
+$replayJson = $_POST['replay'] ?? null;
+$replayUsernameJson = $_POST['replayUsername'] ?? null;
+$replayUsername = json_decode($replayUsernameJson);
 
-if (isset($_SESSION['username']))
+$isReplayView = isset($_POST['isReplay']) && $_POST['isReplay'] == 1;
+if ($isReplayView)
+{
+    $username = $replayUsername;
+}
+elseif (isset($_SESSION['username']))
 {
     $username = $_SESSION['username'];
+}
+else
+{
+    $username = "joueur anonyme";
+}
+
+
+
+if (!$isReplayView && isset($_SESSION['username']))
+{
     $db = new SQLite3('../app.db');
     $score    = (int) $total['score'];
     $temps    = (int) $total['time'];
     $nbCoups  = (int) $total['nbShot'];
     $date     = date('Y-m-d H:i:s');
     
-    $stmt = $db->prepare(
-        'INSERT INTO games (joueur, score, temps, nbCoups, date) VALUES (:joueur, :score, :temps, :nbCoups, :date)'
-    );
+    $stmt = $db->prepare('INSERT INTO games (joueur, score, temps, nbCoups, date, replay) VALUES (:joueur, :score, :temps, :nbCoups, :date, :replay)');
     
     $stmt->bindValue(':joueur', $username, SQLITE3_TEXT);
     $stmt->bindValue(':score',  $score,    SQLITE3_INTEGER);
     $stmt->bindValue(':temps',  $temps,    SQLITE3_INTEGER);
     $stmt->bindValue(':nbCoups',$nbCoups,  SQLITE3_INTEGER);
     $stmt->bindValue(':date',   $date,     SQLITE3_TEXT);
+    $stmt->bindValue(':replay', $replayJson, SQLITE3_TEXT);
     
     $result = $stmt->execute();
     if ($result === false)
@@ -47,10 +64,6 @@ if (isset($_SESSION['username']))
     }
     
     $db->close();
-}
-else
-{
-    $username = "joueur anonyme";
 }
 
 ?>
@@ -83,7 +96,7 @@ else
     </div>
 
     <div class="bestGame">
-        <h3>Total <?php if (!isset($_SESSION['username'])) echo("(ne sera pas sauvegardé)"); ?></h3>
+        <h3>Total</h3>
         <table>
             <tr>
                 <th>Coups</th>
