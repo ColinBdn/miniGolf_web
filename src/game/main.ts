@@ -58,8 +58,8 @@ class Game {
         game.recordedReplay = [];
         game.replayUsername = replayUsername;
 
-        // game.maps = [await Map.create("map1.json"), await Map.create("map2.json"), await Map.create("map3.json"), await Map.create("map4.json")]
-        game.maps = [await Map.create("map1.json")]
+        game.maps = [await Map.create("map1.json"), await Map.create("map2.json"), await Map.create("map3.json"), await Map.create("map4.json")]
+        // game.maps = [await Map.create("map1.json")]
 
         game.ball = new Physics.Ball((vx: number, vy: number) => game.onShot(vx, vy))
         game.physics = new Physics.Physics(game.ball, () => game.onWin());
