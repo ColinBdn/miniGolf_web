@@ -106,7 +106,7 @@ if (!$isReplayView && isset($_SESSION['username']))
 
             <tr>
                 <td><?= htmlspecialchars($total['nbShot']) ?></td>
-                <td><?= htmlspecialchars($total['time']) ?></td>
+                <td><?= htmlspecialchars(round($total['time'], 3)) ?></td>
                 <td><?= htmlspecialchars($total['score']) ?></td>
             </tr>
         </table>
