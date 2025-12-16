@@ -99,7 +99,7 @@ $query = $bdd->prepare("
 
 $query->bindValue(':username', $username, SQLITE3_TEXT);
 $query->bindValue(':password', $pwdHashed, SQLITE3_TEXT);
-$query->bindValue(':creationdate', date("Y-m-d"), SQLITE3_TEXT);
+$query->bindValue(':creationdate', date("d/m/Y"), SQLITE3_TEXT);
 
 
 $result = $query->execute();
