@@ -21,35 +21,38 @@ if (json_last_error() !== JSON_ERROR_NONE)
 }
 
 
-$db = new SQLite3('../app.db');
-
-
-$username = $_SESSION['username'];
-$score    = (int) $total['score'];
-$temps    = (int) $total['time'];
-$nbCoups  = (int) $total['nbShot'];
-$date     = date('Y-m-d H:i:s');
-
-$stmt = $db->prepare(
-    'INSERT INTO games (joueur, score, temps, nbCoups, date)
-     VALUES (:joueur, :score, :temps, :nbCoups, :date)'
-);
-
-$stmt->bindValue(':joueur', $username, SQLITE3_TEXT);
-$stmt->bindValue(':score',  $score,    SQLITE3_INTEGER);
-$stmt->bindValue(':temps',  $temps,    SQLITE3_INTEGER);
-$stmt->bindValue(':nbCoups',$nbCoups,  SQLITE3_INTEGER);
-$stmt->bindValue(':date',   $date,     SQLITE3_TEXT);
-
-$result = $stmt->execute();
-
-if ($result === false)
+if (isset($_SESSION['username']))
 {
-    die('Database insert failed');
+    $username = $_SESSION['username'];
+    $db = new SQLite3('../app.db');
+    $score    = (int) $total['score'];
+    $temps    = (int) $total['time'];
+    $nbCoups  = (int) $total['nbShot'];
+    $date     = date('Y-m-d H:i:s');
+    
+    $stmt = $db->prepare(
+        'INSERT INTO games (joueur, score, temps, nbCoups, date) VALUES (:joueur, :score, :temps, :nbCoups, :date)'
+    );
+    
+    $stmt->bindValue(':joueur', $username, SQLITE3_TEXT);
+    $stmt->bindValue(':score',  $score,    SQLITE3_INTEGER);
+    $stmt->bindValue(':temps',  $temps,    SQLITE3_INTEGER);
+    $stmt->bindValue(':nbCoups',$nbCoups,  SQLITE3_INTEGER);
+    $stmt->bindValue(':date',   $date,     SQLITE3_TEXT);
+    
+    $result = $stmt->execute();
+    if ($result === false)
+    {
+        die('Database insert failed');
+    }
+    
+    $db->close();
+}
+else
+{
+    $username = "joueur anonyme";
 }
 
-
-$db->close();
 ?>
 
 <!DOCTYPE html>
@@ -80,7 +83,7 @@ $db->close();
     </div>
 
     <div class="bestGame">
-        <h3>Total</h3>
+        <h3>Total <?php if (!isset($_SESSION['username'])) echo("(ne sera pas sauvegardé)"); ?></h3>
         <table>
             <tr>
                 <th>Coups</th>
