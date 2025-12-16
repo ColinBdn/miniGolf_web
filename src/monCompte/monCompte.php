@@ -12,6 +12,7 @@ session_start();
 
 $db = new SQLite3('../app.db');
 $username = $_SESSION['username'];
+$lastLogin = $_SESSION['lastLogin'];
 
 $q = $db->prepare("
     SELECT temps, score, nbCoups, date
@@ -43,6 +44,20 @@ $result = $q1->execute();
 $stats = $result->fetchArray(SQLITE3_ASSOC);
 
 $q1->close();
+
+$q2 = $db->prepare("
+    SELECT creationDate
+    FROM user_account
+    WHERE username = :username
+");
+
+$q2->bindValue(':username', $username, SQLITE3_TEXT);
+
+$result = $q2->execute();
+$userAccount = $result->fetchArray(SQLITE3_ASSOC);
+
+$q2->close();
+
 $db->close();
 ?>
 
@@ -52,7 +67,7 @@ $db->close();
     <meta charset="utf-8">
     <title>Profil joueur - MiniGolf</title>
     <link rel="stylesheet" href="style.css">
-</head>
+</head>     
 
 <body>
 
@@ -75,12 +90,12 @@ $db->close();
 <div class="accountStats">
     <div class="accountStatBox">
         <span class="accountStatLabel">Création du compte</span>
-        <span class="accountStatValue">15/03/2024</span>
+        <span class="accountStatValue"><td><?= htmlspecialchars($userAccount['creationDate']) ?></td></span>
     </div>
 
     <div class="accountStatBox">
         <span class="accountStatLabel">Dernière connexion</span>
-        <span class="accountStatValue">14/12/2025 à 21:42</span>
+        <span class="accountStatValue"><td><?= htmlspecialchars($lastLogin) ?></td></span>
     </div>
 </div>
 

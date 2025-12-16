@@ -21,7 +21,7 @@
         <div id="container">
             <div id="sideButtons">
                 <div onmouseenter="buttonEnter(this, '')" onmouseleave="buttonLeave(this, '')">
-                    <button id="playButton" onclick="location.href='gameRedirect.php';">Jouer</button>
+                    <button id="playButton" onclick="location.href='../game/';">Jouer</button>
                 </div>
                 <div onmouseenter="buttonEnter(this, '')" onmouseleave="buttonLeave(this, '')">
                     <button id="leaderboardButton" onclick="location.href='../classement/classement.php'">Classments</button>
@@ -36,8 +36,8 @@
                     <?php 
                         if (isset($_SESSION['logged'])){
                             echo '
-                                <button class="hiddenMenuButton"  onclick="location.href=\'../monCompte/monCompte.php\';">Mon Compte</button>
-                                <button class="hiddenMenuButton">Succès</button>                
+                                <button class="hiddenMenuButton" onclick="location.href=\'../monCompte/monCompte.php\';">Mon Compte</button>
+                                <button class="hiddenMenuButton" onclick="location.href=\'../historique/historique.php\';">Historique</button>                
                                 <button class="hiddenMenuButton" onclick="location.href=\'../login/logout.php\';">Deconnexion</button>';
                         }
                         else{

@@ -93,12 +93,14 @@ $q->close();
 
 // insert into db
 $query = $bdd->prepare("
-    INSERT INTO user_account (username, password)
-    VALUES (:username, :password)
+    INSERT INTO user_account (username, password, creationDate)
+    VALUES (:username, :password, :creationdate)
 ");
 
 $query->bindValue(':username', $username, SQLITE3_TEXT);
 $query->bindValue(':password', $pwdHashed, SQLITE3_TEXT);
+$query->bindValue(':creationdate', date("d/m/Y"), SQLITE3_TEXT);
+
 
 $result = $query->execute();
 

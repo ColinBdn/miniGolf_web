@@ -95,6 +95,8 @@ if (!$user || $pwdHashed !== $user['password'])
 session_regenerate_id(true);
 $_SESSION['username'] = $username;
 $_SESSION['logged'] = '';
+$_SESSION['lastLogin'] = date('d/m/Y à H:i');
+
 
 
 
