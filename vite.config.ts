@@ -15,6 +15,30 @@ export default defineConfig({
                 {
                     src: 'login',
                     dest: ''
+                } ,
+                {
+                    src: 'signin',
+                    dest: ''
+                } ,
+                {
+                    src: 'classement',
+                    dest: ''
+                },
+                {
+                    src: 'monCompte',
+                    dest: ''
+                },
+                {
+                    src: 'game/recap.php',
+                    dest: 'game/'
+                },
+                {
+                    src: 'game/style.css',
+                    dest: 'game/'
+                },
+                {
+                    src: 'app.db',
+                    dest: ''
                 }
             ]
         })

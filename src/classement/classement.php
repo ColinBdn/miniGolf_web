@@ -1,6 +1,6 @@
 <?php
 $db = new SQLite3('../app.db');
-$query = $db->query("SELECT joueur,temps, score, nbCoups FROM games ORDER BY score DESC");
+$query = $db->query("SELECT joueur, temps, score, nbCoups, replay FROM games ORDER BY score DESC");
 $i = 1;
 
 function formatTime($seconds) {
@@ -42,14 +42,18 @@ function formatTime($seconds) {
                 <th>Replay</th>
             </tr>
              <?php while ($row = $query->fetchArray(SQLITE3_ASSOC)) { ?>
-                <tr>
+            <tr>
                 <td><?= $i ?></td>
                 <td><?= htmlspecialchars($row['joueur']) ?></td>
                 <td><?= htmlspecialchars($row['score']) ?></td>                
                 <td><?= formatTime((int)$row['temps'])?></td>
                 <td><?= htmlspecialchars($row['nbCoups']) ?></td>
-                <td><button class="replayButton"></button></td>
-                </tr>
+                <td>
+                    <?php if (!empty($row['replay'])): ?>
+                        <button class="replayButton" onclick="location.href='../game/index.html?replay=1&replayUsername=<?= urlencode($row['joueur']) ?>&data=<?= urlencode($row['replay']) ?>'"></button>
+                    <?php endif; ?>
+                </td>
+            </tr>
             <?php $i++;} ?>
         </table>
     </div>
