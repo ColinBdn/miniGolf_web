@@ -26,12 +26,12 @@
             <form class="formDiv", method="post" id="loginForm" action="login.php">
                 <div class="row">
                     <span>Identifiant</span>
-                    <input type="text" class ="inputZone " placeholder="username" spellcheck="false" name="username">
+                    <input type="text" class ="inputZone " placeholder="username" maxlength="20" spellcheck="false" name="username">
                 </div>
         
                 <div class="row">
                     <span>Mot de passe</span>
-                    <input type="password" class ="inputZone " placeholder="••••••••" spellcheck="false" name="pwd">
+                    <input type="password" class ="inputZone " placeholder="••••••••" maxlength="20" spellcheck="false" name="pwd">
                 </div>
         
                 <div class="submitRow">
@@ -47,7 +47,7 @@
                 echo '<div id="error">mot de passe ou identifiant incorrect</div>';
             }
             ?>
-            <div class="text">Nouveau? Veuillez vous inscrire <a href="signin.php">ici</a></div>
+            <div class="text">Nouveau? Veuillez vous inscrire <a href="../signin/signin.php">ici</a></div>
         </form>
     </div>
 </body>
@@ -95,6 +95,8 @@ if (!$user || $pwdHashed !== $user['password'])
 session_regenerate_id(true);
 $_SESSION['username'] = $username;
 $_SESSION['logged'] = '';
+$_SESSION['lastLogin'] = date('d/m/Y à H:i');
+
 
 
 
