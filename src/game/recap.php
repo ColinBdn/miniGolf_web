@@ -51,8 +51,8 @@ if (!$isReplayView && isset($_SESSION['username']))
     $stmt = $db->prepare('INSERT INTO games (username, score, temps, nbCoups, date, replay) VALUES (:username, :score, :temps, :nbCoups, :date, :replay)');
     
     $stmt->bindValue(':username', $username, SQLITE3_TEXT);
-    $stmt->bindValue(':score',  $score,    SQLITE3_INTEGER);
-    $stmt->bindValue(':temps',  $temps,    SQLITE3_INTEGER);
+    $stmt->bindValue(':score',  $score,    SQLITE3_FLOAT);
+    $stmt->bindValue(':temps',  $temps,    SQLITE3_FLOAT);
     $stmt->bindValue(':nbCoups',$nbCoups,  SQLITE3_INTEGER);
     $stmt->bindValue(':date',   $date,     SQLITE3_TEXT);
     $stmt->bindValue(':replay', $replayJson, SQLITE3_TEXT);
