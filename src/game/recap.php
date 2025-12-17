@@ -126,7 +126,7 @@ if (!$isReplayView && isset($_SESSION['username']))
                 <tr>
                     <td><?= htmlspecialchars($round['level']) ?></td>
                     <td><?= htmlspecialchars($round['nbShot']) ?></td>
-                    <td><?= htmlspecialchars($round['time']) ?></td>
+                    <td><?= htmlspecialchars(round($round['time'], precision: 3)) ?></td>
                     <td><?= htmlspecialchars($round['score']) ?></td>
                 </tr>
             <?php endforeach; ?>
