@@ -59,10 +59,9 @@ class Game {
         game.replayUsername = replayUsername;
 
         game.maps = [await Map.create("map1.json"), await Map.create("map2.json"), await Map.create("map3.json"), await Map.create("map4.json")]
-        // game.maps = [await Map.create("map1.json")]
+        // game.maps = [await Map.create("map4.json")]
+        
 
-        game.ball = new Physics.Ball((vx: number, vy: number) => game.onShot(vx, vy))
-        game.physics = new Physics.Physics(game.ball, () => game.onWin());
         game.scoreText = new Pixi.Text();
         game.scoreBox = new Pixi.Graphics({label: "textBox"});
         game.scores = [];
@@ -79,7 +78,7 @@ class Game {
 
     public update()
     {
-        if (this.startTime == 0) this.levelReplayStartTime = performance.now();
+        if (this.levelReplayStartTime == 0) this.levelReplayStartTime = performance.now();
         if (this.startTime == 0) this.startTime = performance.now();
 
         if (this.isReplay && this.replayIndex < this.replayData.shots.length)
@@ -88,8 +87,7 @@ class Game {
             if (shot.level === this.currentLevel)
             {
                 const elapsed = (performance.now() - this.levelReplayStartTime) / 1000;
-                const ballStopped = this.ball.velocity.length() < 0.05;
-                if (elapsed >= shot.t && ballStopped)
+                if (elapsed >= shot.t)
                 {
                     this.ball.shootWithVelocity( new Vec2(shot.force.x, shot.force.y) );
                     this.replayIndex++;
@@ -109,6 +107,7 @@ class Game {
         gameContainer?.removeChildren()
         gameContainer.addChild(this.scoreBox);
         gameContainer.addChild(this.scoreText);
+        if (this.ball) this.ball.removeListener();
         this.ball = new Physics.Ball((vx: number, vy: number) => this.onShot(vx, vy))
         if (this.isReplay) this.ball.inputEnabled = false;
         this.physics = new Physics.Physics(this.ball, () => this.onWin());
@@ -311,6 +310,9 @@ async function startApp()
             family: 'roboto',
         }
     });
+
+    app.stage.eventMode = 'static';
+    app.stage.hitArea = app.screen;
 
     document.body.appendChild(app.canvas);
     gameContainer = new Pixi.Container();

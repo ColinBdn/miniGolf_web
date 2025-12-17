@@ -12,11 +12,11 @@ $username = $_SESSION['username'];
 $query = $db->prepare("
     SELECT score, temps, nbCoups, date
     FROM games
-    WHERE joueur = :joueur
+    WHERE username = :username
     ORDER BY date DESC
 ");
 
-$query->bindValue(':joueur', $username, SQLITE3_TEXT);
+$query->bindValue(':username', $username, SQLITE3_TEXT);
 $result = $query->execute();
 
 function formatTime($seconds) {

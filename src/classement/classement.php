@@ -44,7 +44,7 @@ $i = 1;
                 <td><?= htmlspecialchars($row['nbCoups']) ?></td>
                 <td>
                     <?php if (!empty($row['replay'])): ?>
-                        <button class="replayButton" onclick="location.href='../game/index.html?replay=1&replayUsername=<?= urlencode($row['joueur']) ?>&data=<?= urlencode($row['replay']) ?>'"></button>
+                        <button class="replayButton" onclick="location.href='../game/index.html?replay=1&replayUsername=<?= urlencode($row['username']) ?>&data=<?= urlencode($row['replay']) ?>'"></button>
                     <?php endif; ?>
                 </td>
             </tr>
