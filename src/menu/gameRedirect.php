@@ -14,8 +14,6 @@ if (isset($_SESSION['username']))
     <meta charset="UTF-8" />
     <title>MiniGolf</title>
     <style>
-
-
         html, body
         {
             margin: 0;
@@ -94,10 +92,10 @@ if (isset($_SESSION['username']))
 
 <body>
     <div id="container">
-        <span>Vous n'êtes pas connecté, si vous continuez les scores ne seront pas enregistré</span>
+        <span>Vous n'êtes pas connecté, si vous continuez les scores ne seront pas enregistrés</span>
 
-        <button onclick="location.href='/game/index.html'">clicker ici pour continuer quand même</button>
-        <button onclick="location.href='/menu/index.php'">clicker ici pour retourner au menu</button>
+        <button onclick="location.href='/game/index.html'">cliquez ici pour continuer quand même</button>
+        <button onclick="location.href='/menu/index.php'">cliquez ici pour retourner au menu</button>
     </div>
 </body>
 </html>

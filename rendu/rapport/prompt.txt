@@ -1,0 +1,60 @@
+écris moi le compte rendu de ca:
+Organisation du contenu
+Le contenu doit être sur 10 à 20 pages pas plus (20 max avec beaucoup des images), hors
+annexes :
+– (1) Contexte : Présentation et mise en situation du projet (bût, motivation / choix
+du sujet, contexte d'utilisation);
+– (2) Planification :
+– Répartition du travail. Mentionnez ici les rôles / responsabilités générales (la
+répartition détaillée des tâches est plus tard). Mentionnez aussi aussi les
+technologies web déjà maitrisées et les technologies abordées pour la 1ere fois
+pour chaque membre de l’équipe ;
+– Cahier des charges (fonctionnel, technique, etc.) ;
+– Calendrier prévisionnelle et réelle à la fin du projet. Considérez de guarder
+un cahier d’avancement (ex par semaine). Dans votre planification
+vous pouvez ajouter les éléments liées à l'apprentissage des technologies ;
+– (3) Description du développement :
+– technologies web utilisées (justification), mais aussi si vous avez utilisé
+d’autres technologies (développent / stockage / DevOps, …);
+– étapes, tâches menées : recherches, démarches argumentées, expérimentation,
+justification des choix effectués (en rapport avec le cahier des charges),
+explication de votre design responsive (adaptation au support) etc.
+– image(s) du site ;
+– schéma relationnel de la base ou du stockage NoSql, ou capture d'écran;
+Prog.Web-ET3 2/5
+	 	
+Projet
+– difficultés rencontrées, erreurs, solutions apportées ou pistes envisagées avec
+justification; (par exemple, si vous avez passé 5 heures sur une piste et que cela
+n’a pas abouti, il faut la présenter et expliquer pourquoi la démarche a échoué
+et ce que vous avez fait ou ce que vous proposez pour pallier au problème)
+– état des lieux de la réalisation, retour au cahier des charges : validation et
+tests ;
+– défauts, améliorations à proposer, etc.
+– licence de votre code/réalisation ;
+– en quoi votre site est-il accessible et/ou respecte-t-il les bonnes pratiques ? Il ne
+s’agit pas ici d’avoir un site certifié, mais plutôt de montrer les actions simples que
+vous avez mises en place pour contribuer à un numérique plus responsable. Cela
+peut concerner, par exemple, l’organisation et la structure du code, la mise à
+disposition d’alternatives multimédia, etc.
+– (4) Réalisation : le projet ne vous demande pas de mettre le site en ligne, mais en
+théorie vous pouvez héberger votre site en ligne. Expliquez en 1 paragraph les étapes
+nécessaires à le faire et les questions qui peuvent se poser. Si vous avez hébergé votre
+site en ligne, décrivez brièvement votre expérience et choix (ex plateforme, sécurité).
+– (6) Conclusion et reflection:
+– la conclusion doit permettre de parler de l’état globale d’avancement du projet.
+Mais c’est aussi l’endroit l’auto-reflection, c.à.d. d’expliquer ce que ce projet et
+ce module vous ont apporté en termes de connaissances, motivation, découvertes,
+etc. Le parti auto-reflection est individuel.
+
+
+
+utilise on comme pronom car nous sommes 2 (mathis et colin)
+on a réalisé un minigolf en 2d, avec des fonctionalité comme la création de compte, l'enregistrement de partie, un classement, une overview de son profile pour voir nos stat/historique de partie. Et aussi un system de replay.
+On a utilis php  et sqlite pour la backend. du css, javascript, html, pour le front, et pour le jeux du typescript et la librairie pixi.js. et Vite pour compiler le projet.
+Tout ce que je n'ai pas précisé essaye d'inventer des chose, cela doit être assez complet, avec les images le compte rendu devrait faire entre 10 et 20 pages (ne gérère pas les images je vais les mettres moi meme mais tu peux me dire ou les mettres).
+Colin c'est plutot concentré sur les fonctionalité du jeu et du replay (donc le typescript et pixi.js) il a du recréer un petit moteur de physique avec des collision est tout c'était plutot dure.
+Mathis c'est plutot concentré sur le design des pages, donc le front end.
+On c'est partagé le travail avec la backend.
+Essaye d'un peu inventer la répartition avec ce que je viens de te donner, je veux que dans le compte rendu on pense que nous 2 avons travailler un peu sur tout quand meme (donc que mathis a participer un peu au jeux et colin au front end).
+On a pas hebergé le site en ligne car on a pas de serveur et c'est payant.

@@ -137,7 +137,7 @@ class Game {
     private onWin()
     {
         this.currentLevel +=1
-        if (this.currentLevel >= this.maps.length)
+        if (this.currentLevel > this.maps.length)
         {
             this.handleGameFinished();
         }
