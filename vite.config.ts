@@ -13,6 +13,10 @@ export default defineConfig({
                     dest: ''
                 },
                 {
+                    src: 'historique',
+                    dest: ''
+                },
+                {
                     src: 'login',
                     dest: ''
                 } ,
