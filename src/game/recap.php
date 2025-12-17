@@ -43,9 +43,9 @@ else
 if (!$isReplayView && isset($_SESSION['username']))
 {
     $db = new SQLite3('../app.db');
-    $score    = (int) $total['score'];
-    $temps    = (int) $total['time'];
-    $nbCoups  = (int) $total['nbShot'];
+    $score    = $total['score'];
+    $temps    = $total['time'];
+    $nbCoups  = $total['nbShot'];
     $date     = date('Y-m-d H:i:s');
     
     $stmt = $db->prepare('INSERT INTO games (username, score, temps, nbCoups, date, replay) VALUES (:username, :score, :temps, :nbCoups, :date, :replay)');
