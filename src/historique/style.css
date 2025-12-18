@@ -28,12 +28,14 @@ div > button {
     transition: 0.3s;
 }
 
+
 div > button:hover {
     transform: scale(1.2);
     text-shadow: 1vmin 0vmin 2vmin;
 }
 
 header h1 {
+    align-self: center;
     font-size: 5vw;
     color: #00e06b;
     margin: 0;

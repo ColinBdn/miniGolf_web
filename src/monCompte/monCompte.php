@@ -17,12 +17,12 @@ $lastLogin = $_SESSION['lastLogin'];
 $q = $db->prepare("
     SELECT temps, score, nbCoups, date
     FROM games
-    WHERE joueur = :joueur
+    WHERE username = :username
     ORDER BY score DESC
     LIMIT 1
 ");
 
-$q->bindValue(':joueur', $username, SQLITE3_TEXT);
+$q->bindValue(':username', $username, SQLITE3_TEXT);
 
 $result = $q->execute();
 $bestGame = $result->fetchArray(SQLITE3_ASSOC);
@@ -35,10 +35,10 @@ $q1 = $db->prepare("
         AVG(score)            AS score_moyen,
         AVG(temps)            AS temps_moyen
     FROM games
-    WHERE joueur = :joueur
+    WHERE username = :username
 ");
 
-$q1->bindValue(':joueur', $username, SQLITE3_TEXT);
+$q1->bindValue(':username', $username, SQLITE3_TEXT);
 
 $result = $q1->execute();
 $stats = $result->fetchArray(SQLITE3_ASSOC);

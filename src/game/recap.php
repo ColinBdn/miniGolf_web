@@ -43,16 +43,16 @@ else
 if (!$isReplayView && isset($_SESSION['username']))
 {
     $db = new SQLite3('../app.db');
-    $score    = (int) $total['score'];
-    $temps    = (int) $total['time'];
-    $nbCoups  = (int) $total['nbShot'];
+    $score    = $total['score'];
+    $temps    = $total['time'];
+    $nbCoups  = $total['nbShot'];
     $date     = date('Y-m-d H:i:s');
     
-    $stmt = $db->prepare('INSERT INTO games (joueur, score, temps, nbCoups, date, replay) VALUES (:joueur, :score, :temps, :nbCoups, :date, :replay)');
+    $stmt = $db->prepare('INSERT INTO games (username, score, temps, nbCoups, date, replay) VALUES (:username, :score, :temps, :nbCoups, :date, :replay)');
     
-    $stmt->bindValue(':joueur', $username, SQLITE3_TEXT);
-    $stmt->bindValue(':score',  $score,    SQLITE3_INTEGER);
-    $stmt->bindValue(':temps',  $temps,    SQLITE3_INTEGER);
+    $stmt->bindValue(':username', $username, SQLITE3_TEXT);
+    $stmt->bindValue(':score',  $score,    SQLITE3_FLOAT);
+    $stmt->bindValue(':temps',  $temps,    SQLITE3_FLOAT);
     $stmt->bindValue(':nbCoups',$nbCoups,  SQLITE3_INTEGER);
     $stmt->bindValue(':date',   $date,     SQLITE3_TEXT);
     $stmt->bindValue(':replay', $replayJson, SQLITE3_TEXT);
@@ -106,7 +106,7 @@ if (!$isReplayView && isset($_SESSION['username']))
 
             <tr>
                 <td><?= htmlspecialchars($total['nbShot']) ?></td>
-                <td><?= htmlspecialchars($total['time']) ?></td>
+                <td><?= htmlspecialchars(round($total['time'], 3)) ?></td>
                 <td><?= htmlspecialchars($total['score']) ?></td>
             </tr>
         </table>
@@ -126,7 +126,7 @@ if (!$isReplayView && isset($_SESSION['username']))
                 <tr>
                     <td><?= htmlspecialchars($round['level']) ?></td>
                     <td><?= htmlspecialchars($round['nbShot']) ?></td>
-                    <td><?= htmlspecialchars($round['time']) ?></td>
+                    <td><?= htmlspecialchars(round($round['time'], precision: 3)) ?></td>
                     <td><?= htmlspecialchars($round['score']) ?></td>
                 </tr>
             <?php endforeach; ?>

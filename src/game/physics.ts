@@ -439,12 +439,19 @@ export class Ball extends CircleObject
     {
         gameContainer?.addChild(this.ballSprite);
 
-        this.ballSprite.eventMode = 'dynamic';
-        this.ballSprite.on("pointerdown", (e) => this.onStartClicking(e));
-        this.ballSprite.on("pointerupoutside", (e) => this.onStopClicking(e));
-        this.ballSprite.on("pointerup", (e) => this.onStopClicking(e));
+        // this.ballSprite.eventMode = 'dynamic';
+        app?.stage.on("pointerdown", (e) => this.onStartClicking(e));
+        // this.ballSprite.on("pointerupoutside", (e) => this.onStopClicking(e));
+        app?.stage.on("pointerup", (e) => this.onStopClicking(e));
         // this.ballSprite.on("globalpointermove", (e) => this.onGlobalMove(e));
     }
+
+    public removeListener()
+    {
+        app?.stage.off("pointerdown");
+        app?.stage.off("pointerup");
+    }
+
 
     private onGlobalMove(e: Pixi.FederatedPointerEvent)
     {
@@ -455,11 +462,16 @@ export class Ball extends CircleObject
     private onStartClicking(e: Pixi.FederatedPointerEvent)
     {
         if (!this.inputEnabled) return;
-        if (this.velocity.length()>2) return;
+        if (this.clicking)
+        {
+            this.onStopClicking(e);
+            return;
+        }
+        if (this.velocity.length()>8) return;
         this.clicking = true;
         this.startClickPos.x = e.x;
         this.startClickPos.y = e.y;
-        this.ballSprite.on("globalpointermove", (e) => this.onPointerMove(e));
+        app?.stage.on("globalpointermove", (e) => this.onPointerMove(e));
         gameContainer?.addChild(this.dragLineSprite);
     }
 
@@ -480,13 +492,14 @@ export class Ball extends CircleObject
     {
         if (!this.clicking) return;
         else this.clicking = false;
-        this.ballSprite.off("globalpointermove");
+        app?.stage.off("globalpointermove");
         this.dragLineSprite.clear();
         gameContainer?.removeChild(this.dragLineSprite);
 
         const dir = new Vec2((e.x - this.startClickPos.x)/ratio, (e.y - this.startClickPos.y)/ratio);
         var magnitude = dir.length();
         magnitude = Math.min(magnitude, this.maxForce);
+        if (magnitude < 4) return;
         const dirNorm = dir.normalize();
 
         console.log("shooting with force:", magnitude)
