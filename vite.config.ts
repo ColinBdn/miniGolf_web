@@ -43,10 +43,6 @@ export default defineConfig({
                 {
                     src: 'game/style.css',
                     dest: 'game/'
-                },
-                {
-                    src: 'app.db',
-                    dest: ''
                 }
             ]
         })

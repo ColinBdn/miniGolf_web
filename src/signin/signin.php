@@ -69,15 +69,15 @@ $pwdHashed = hash("sha256", $_POST["pwd"]);
 
 
 // connexion DB
-$bdd = new SQLite3('../app.db');
+$bdd = new PDO('pgsql:');
 
 
 // vérif si id existe déjà
 $q = $bdd->prepare("SELECT 1 FROM user_account WHERE username = :username");
-$q->bindValue(':username', $username, SQLITE3_TEXT);
+$q->bindValue(':username', $username);
 
-$result = $q->execute();
-$row = $result->fetchArray(SQLITE3_ASSOC);
+$q->execute();
+$row = $q->fetch(PDO::FETCH_ASSOC);
 
 if ($row !== false) {
     $_SESSION["error"] = "Nom d'utilisateur déjà existant.";
@@ -85,8 +85,7 @@ if ($row !== false) {
     exit;
 }
 
-$result->finalize();
-$q->close();
+$q->closeCursor();
 
 
 
@@ -97,15 +96,15 @@ $query = $bdd->prepare("
     VALUES (:username, :password, :creationdate)
 ");
 
-$query->bindValue(':username', $username, SQLITE3_TEXT);
-$query->bindValue(':password', $pwdHashed, SQLITE3_TEXT);
-$query->bindValue(':creationdate', date("d/m/Y"), SQLITE3_TEXT);
+$query->bindValue(':username', $username);
+$query->bindValue(':password', $pwdHashed);
+$query->bindValue(':creationdate', date("d/m/Y"));
 
 
 $result = $query->execute();
 
-$query->close();
-$bdd->close();
+$query->closeCursor();
+$bdd = null;
 
 
 header("location: ../login/login.php");

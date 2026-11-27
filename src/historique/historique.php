@@ -6,7 +6,7 @@ if (!isset($_SESSION['username'])) {
     exit;
 }
 
-$db = new SQLite3('../app.db');
+$db = new PDO('pgsql:');
 $username = $_SESSION['username'];
 
 $query = $db->prepare("
@@ -16,8 +16,9 @@ $query = $db->prepare("
     ORDER BY date DESC
 ");
 
-$query->bindValue(':username', $username, SQLITE3_TEXT);
-$result = $query->execute();
+$query->bindValue(':username', $username);
+$query->execute();
+$result = $query;
 
 function formatTime($seconds) {
     $minutes = floor($seconds / 60);
@@ -60,12 +61,12 @@ function formatTime($seconds) {
         </thead>
 
         <tbody>
-        <?php $i = 1; while ($row = $result->fetchArray(SQLITE3_ASSOC)) { ?>
+        <?php $i = 1; while ($row = $result->fetch(PDO::FETCH_ASSOC)) { ?>
             <tr>
                 <td><?= htmlspecialchars($row['date'])?></td>
                 <td><?= htmlspecialchars($row['score']) ?></td>
                 <td><?= formatTime((int)$row['temps']) ?></td>
-                <td><?= htmlspecialchars($row['nbCoups']) ?></td>
+                <td><?= htmlspecialchars($row['nbcoups']) ?></td>
                 <td>
                     <?php if (!empty($row['replay'])): ?>
                         <button class="replayButton" onclick="location.href='../game/index.html?replay=1&replayUsername=<?= urlencode($username) ?>&data=<?= urlencode($row['replay']) ?>'"></button>

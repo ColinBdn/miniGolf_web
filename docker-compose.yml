@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: minigolf
+      POSTGRES_USER: minigolf
+      POSTGRES_PASSWORD: minigolf
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U minigolf -d minigolf"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      PGHOST: db
+      PGDATABASE: minigolf
+      PGUSER: minigolf
+      PGPASSWORD: minigolf
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

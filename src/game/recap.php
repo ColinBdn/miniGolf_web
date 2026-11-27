@@ -42,7 +42,7 @@ else
 
 if (!$isReplayView && isset($_SESSION['username']))
 {
-    $db = new SQLite3('../app.db');
+    $db = new PDO('pgsql:');
     $score    = $total['score'];
     $temps    = $total['time'];
     $nbCoups  = $total['nbShot'];
@@ -50,20 +50,20 @@ if (!$isReplayView && isset($_SESSION['username']))
     
     $stmt = $db->prepare('INSERT INTO games (username, score, temps, nbCoups, date, replay) VALUES (:username, :score, :temps, :nbCoups, :date, :replay)');
     
-    $stmt->bindValue(':username', $username, SQLITE3_TEXT);
-    $stmt->bindValue(':score',  $score,    SQLITE3_FLOAT);
-    $stmt->bindValue(':temps',  $temps,    SQLITE3_FLOAT);
-    $stmt->bindValue(':nbCoups',$nbCoups,  SQLITE3_INTEGER);
-    $stmt->bindValue(':date',   $date,     SQLITE3_TEXT);
-    $stmt->bindValue(':replay', $replayJson, SQLITE3_TEXT);
+    $stmt->bindValue(':username', $username);
+    $stmt->bindValue(':score',  $score);
+    $stmt->bindValue(':temps',  $temps);
+    $stmt->bindValue(':nbCoups',$nbCoups,  PDO::PARAM_INT);
+    $stmt->bindValue(':date',   $date);
+    $stmt->bindValue(':replay', $replayJson);
     
     $result = $stmt->execute();
     if ($result === false)
     {
         die('Database insert failed');
     }
-    
-    $db->close();
+
+    $db = null;
 }
 
 ?>

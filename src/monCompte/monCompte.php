@@ -10,7 +10,7 @@ function formatTime($seconds) {
 
 session_start();
 
-$db = new SQLite3('../app.db');
+$db = new PDO('pgsql:');
 $username = $_SESSION['username'];
 $lastLogin = $_SESSION['lastLogin'];
 
@@ -22,12 +22,12 @@ $q = $db->prepare("
     LIMIT 1
 ");
 
-$q->bindValue(':username', $username, SQLITE3_TEXT);
+$q->bindValue(':username', $username);
 
-$result = $q->execute();
-$bestGame = $result->fetchArray(SQLITE3_ASSOC);
+$q->execute();
+$bestGame = $q->fetch(PDO::FETCH_ASSOC);
 
-$q->close();
+$q->closeCursor();
 
 $q1 = $db->prepare("
     SELECT
@@ -38,12 +38,12 @@ $q1 = $db->prepare("
     WHERE username = :username
 ");
 
-$q1->bindValue(':username', $username, SQLITE3_TEXT);
+$q1->bindValue(':username', $username);
 
-$result = $q1->execute();
-$stats = $result->fetchArray(SQLITE3_ASSOC);
+$q1->execute();
+$stats = $q1->fetch(PDO::FETCH_ASSOC);
 
-$q1->close();
+$q1->closeCursor();
 
 $q2 = $db->prepare("
     SELECT creationDate
@@ -51,14 +51,14 @@ $q2 = $db->prepare("
     WHERE username = :username
 ");
 
-$q2->bindValue(':username', $username, SQLITE3_TEXT);
+$q2->bindValue(':username', $username);
 
-$result = $q2->execute();
-$userAccount = $result->fetchArray(SQLITE3_ASSOC);
+$q2->execute();
+$userAccount = $q2->fetch(PDO::FETCH_ASSOC);
 
-$q2->close();
+$q2->closeCursor();
 
-$db->close();
+$db = null;
 ?>
 
 <!DOCTYPE html>
@@ -90,7 +90,7 @@ $db->close();
 <div class="accountStats">
     <div class="accountStatBox">
         <span class="accountStatLabel">Création du compte</span>
-        <span class="accountStatValue"><td><?= htmlspecialchars($userAccount['creationDate']) ?></td></span>
+        <span class="accountStatValue"><td><?= htmlspecialchars($userAccount['creationdate']) ?></td></span>
     </div>
 
     <div class="accountStatBox">
@@ -132,7 +132,7 @@ $db->close();
                 <tr>
                     <td><?= htmlspecialchars($bestGame['score']) ?></td>
                     <td><?= htmlspecialchars($bestGame['temps']) ?></td>
-                    <td><?= htmlspecialchars($bestGame['nbCoups']) ?></td>
+                    <td><?= htmlspecialchars($bestGame['nbcoups']) ?></td>
                     <td><?= htmlspecialchars($bestGame['date']) ?></td>
                 </tr>
             <?php else: ?>

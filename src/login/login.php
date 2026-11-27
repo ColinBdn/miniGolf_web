@@ -72,15 +72,15 @@ $pwdHashed = hash("sha256", $_POST["pwd"]); // c'est pas très sécuriser mais �
 // $pass="";
 // $base="db_partie2";
 // $bdd = new mysqli($host,$user,$pass,$base);
-$bdd = new SQLite3('../app.db');
+$bdd = new PDO('pgsql:');
 
 
 // check pass
 $query = $bdd->prepare("SELECT username, password FROM user_account WHERE username = :username");
-$query->bindValue(":username", $username, SQLITE3_TEXT);
-$result = $query->execute();
-$user = $result->fetchArray();
-$query->close();
+$query->bindValue(":username", $username);
+$query->execute();
+$user = $query->fetch();
+$query->closeCursor();
 
 // reload if failed (and add an error flag)
 if (!$user || $pwdHashed !== $user['password'])
@@ -100,7 +100,7 @@ $_SESSION['lastLogin'] = date('d/m/Y à H:i');
 
 
 
-$bdd->close();
+$bdd = null;
 
 
 //redirect to index

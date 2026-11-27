@@ -1,5 +1,5 @@
 <?php
-$db = new SQLite3('../app.db');
+$db = new PDO('pgsql:');
 $query = $db->query("SELECT username, temps, score, nbCoups, replay FROM games ORDER BY score DESC");
 $i = 1;
 ?>
@@ -35,13 +35,13 @@ $i = 1;
                 <th>Nb de coups</th>
                 <th>Replay</th>
             </tr>
-             <?php while ($row = $query->fetchArray(SQLITE3_ASSOC)) { ?>
+             <?php while ($row = $query->fetch(PDO::FETCH_ASSOC)) { ?>
             <tr>
                 <td><?= $i ?></td>
                 <td><?= htmlspecialchars($row['username']) ?></td>
                 <td><?= htmlspecialchars($row['score']) ?></td>                
                 <td><?= htmlspecialchars($row['temps'])?></td>
-                <td><?= htmlspecialchars($row['nbCoups']) ?></td>
+                <td><?= htmlspecialchars($row['nbcoups']) ?></td>
                 <td>
                     <?php if (!empty($row['replay'])): ?>
                         <button class="replayButton" onclick="location.href='../game/index.html?replay=1&replayUsername=<?= urlencode($row['username']) ?>&data=<?= urlencode($row['replay']) ?>'"></button>
